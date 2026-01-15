@@ -1,4 +1,4 @@
-import type { Collection, Db, Filter, OptionalUnlessRequiredId } from 'mongodb';
+import type { Collection, Db, Filter, OptionalUnlessRequiredId, WithoutId } from 'mongodb';
 import type { Entity } from '../../../domain/core/entity.js';
 import type { PaginatedResult, PaginationParams } from '../../../domain/repositories/types.js';
 
@@ -50,7 +50,7 @@ export abstract class MongoBaseRepository<TEntity extends Entity<any>, TDocument
    */
   async update(entity: TEntity): Promise<void> {
     const doc = this.mapper.toPersistence(entity);
-    await this.collection.replaceOne({ _id: doc._id } as Filter<TDocument>, doc as any);
+    await this.collection.replaceOne({ _id: doc._id } as Filter<TDocument>, doc as WithoutId<TDocument>);
   }
 
   /**
