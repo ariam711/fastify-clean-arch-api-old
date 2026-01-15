@@ -6,6 +6,12 @@ import { errorHandler } from '@infra/http/error-handler.js';
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 import { describe, expect, it, vi } from 'vitest';
 
+/**
+ * Unit Tests for Global Error Handler
+ *
+ * Verifies that the global error handler correctly transforms different error types
+ * into the appropriate HTTP responses.
+ */
 describe('Error Handler', () => {
   const mockRequest = {
     log: {
@@ -18,7 +24,7 @@ describe('Error Handler', () => {
     send: vi.fn(),
   } as unknown as FastifyReply;
 
-  it('should handle NotFoundError', () => {
+  it('should respond with 404 status and error details when a NotFoundError is thrown', () => {
     const error = new NotFoundError('Entity', 'id') as unknown as FastifyError;
     errorHandler(error, mockRequest, mockReply);
 
@@ -30,7 +36,7 @@ describe('Error Handler', () => {
     });
   });
 
-  it('should handle ConflictError', () => {
+  it('should respond with 409 status and error details when a ConflictError is thrown', () => {
     const error = new ConflictError('Conflict') as unknown as FastifyError;
     errorHandler(error, mockRequest, mockReply);
 
@@ -42,7 +48,7 @@ describe('Error Handler', () => {
     });
   });
 
-  it('should handle ValidationError', () => {
+  it('should respond with 400 status and error details when a ValidationError is thrown', () => {
     const error = new ValidationError('Invalid') as unknown as FastifyError;
     errorHandler(error, mockRequest, mockReply);
 
@@ -54,7 +60,7 @@ describe('Error Handler', () => {
     });
   });
 
-  it('should handle DomainError', () => {
+  it('should respond with 400 status and error details when a DomainError is thrown', () => {
     const error = new DomainError('Domain Error') as unknown as FastifyError;
     errorHandler(error, mockRequest, mockReply);
 
@@ -66,7 +72,7 @@ describe('Error Handler', () => {
     });
   });
 
-  it('should handle Fastify validation errors', () => {
+  it('should respond with 400 status and include validation details when a Fastify validation error occurs', () => {
     const error = {
       message: 'Validation failed',
       validation: [{ message: 'Field required' }],
@@ -82,7 +88,7 @@ describe('Error Handler', () => {
     });
   });
 
-  it('should handle unknown errors', () => {
+  it('should respond with 500 status and log the error when an unknown error occurs', () => {
     const error = new Error('Unknown') as FastifyError;
     errorHandler(error, mockRequest, mockReply);
 

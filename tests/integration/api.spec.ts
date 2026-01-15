@@ -28,6 +28,17 @@ import type { FastifyInstance } from 'fastify';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+/**
+ * Integration Tests for the API
+ *
+ * This suite tests the entire application stack, from HTTP routes down to the database.
+ * It uses `mongodb-memory-server` to run a real MongoDB instance in memory.
+ *
+ * Scenarios:
+ * - CRUD operations for Projects, Labels, and Tasks.
+ * - Error handling (404, validation errors).
+ * - Full end-to-end workflows (Create Project -> Create Label -> Create Task -> List -> Update -> Filter).
+ */
 describe('Integration Tests', () => {
   let app: FastifyInstance;
   let dbWrapper: MongoDatabase;
@@ -107,7 +118,7 @@ describe('Integration Tests', () => {
   });
 
   describe('Projects API', () => {
-    it('should create, get, update, list and delete a project', async () => {
+    it('should successfully create, retrieve, update, list, and delete a project when valid data is provided', async () => {
       // 1. Create
       const createRes = await app.inject({
         method: 'POST',
@@ -158,7 +169,7 @@ describe('Integration Tests', () => {
       expect(get404.statusCode).toBe(404);
     });
 
-    it('should return 404 for non-existent project', async () => {
+    it('should return a 404 Not Found status when attempting to retrieve a non-existent project ID', async () => {
       const res = await app.inject({
         method: 'GET',
         url: '/projects/11111111-1111-1111-1111-111111111111',
@@ -171,7 +182,7 @@ describe('Integration Tests', () => {
   });
 
   describe('Labels API', () => {
-    it('should create, get, update, list and delete a label', async () => {
+    it('should successfully create, retrieve, update, list, and delete a label when valid data is provided', async () => {
       // 1. Create
       const createRes = await app.inject({
         method: 'POST',
@@ -243,7 +254,7 @@ describe('Integration Tests', () => {
       labelId = lRes.json().id;
     });
 
-    it('should create, get, update, list and delete a task', async () => {
+    it('should successfully create, retrieve, update, list, and delete a task when valid data and associations are provided', async () => {
       // 1. Create
       const createRes = await app.inject({
         method: 'POST',
@@ -280,6 +291,7 @@ describe('Integration Tests', () => {
         url: '/tasks',
       });
       expect(listRes.statusCode).toBe(200);
+      // biome-ignore lint/suspicious/noExplicitAny: mock
       expect(listRes.json().items.find((t: any) => t.id === task.id)).toBeDefined();
 
       // 5. Delete
@@ -297,7 +309,7 @@ describe('Integration Tests', () => {
       expect(get404.statusCode).toBe(404);
     });
 
-    it('should fail to create task with invalid project', async () => {
+    it('should return a 404 Not Found status when attempting to create a task with a non-existent project ID', async () => {
       const res = await app.inject({
         method: 'POST',
         url: '/tasks',
@@ -314,7 +326,7 @@ describe('Integration Tests', () => {
   });
 
   describe('End-to-End Workflow', () => {
-    it('should handle the full lifecycle', async () => {
+    it('should complete a full user workflow: create project -> create label -> create task -> list -> update -> filter -> validation error', async () => {
       // 1. Create Project
       const createProjectRes = await app.inject({
         method: 'POST',

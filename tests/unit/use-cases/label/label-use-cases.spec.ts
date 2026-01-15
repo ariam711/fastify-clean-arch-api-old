@@ -8,6 +8,12 @@ import type { LabelRepository } from '@domain/repositories/label-repository.js';
 import { UniqueEntityId } from '@domain/value-objects/unique-entity-id.js';
 import { describe, expect, it, vi } from 'vitest';
 
+/**
+ * Unit Tests for Label Use Cases
+ *
+ * Covers CRUD operations for Labels: Get, Delete, Update, and List.
+ * Mocks the LabelRepository to isolate business logic.
+ */
 describe('Label Use Cases', () => {
   const mockLabelRepo = {
     findById: vi.fn(),
@@ -28,7 +34,7 @@ describe('Label Use Cases', () => {
   describe('GetLabelUseCase', () => {
     const useCase = new GetLabelUseCase(mockLabelRepo);
 
-    it('should return label if found', async () => {
+    it('should successfully retrieve a label when it exists', async () => {
       vi.mocked(mockLabelRepo.findById).mockResolvedValue(label);
 
       const result = await useCase.execute('label-1');
@@ -36,7 +42,7 @@ describe('Label Use Cases', () => {
       expect(result.name).toBe('Urgent');
     });
 
-    it('should throw NotFoundError if not found', async () => {
+    it('should throw a NotFoundError when the label does not exist', async () => {
       vi.mocked(mockLabelRepo.findById).mockResolvedValue(null);
 
       await expect(useCase.execute('label-1')).rejects.toThrow(NotFoundError);
@@ -46,14 +52,14 @@ describe('Label Use Cases', () => {
   describe('DeleteLabelUseCase', () => {
     const useCase = new DeleteLabelUseCase(mockLabelRepo);
 
-    it('should delete label if found', async () => {
+    it('should successfully delete a label when it exists', async () => {
       vi.mocked(mockLabelRepo.findById).mockResolvedValue(label);
 
       await useCase.execute('label-1');
       expect(mockLabelRepo.delete).toHaveBeenCalledWith('label-1');
     });
 
-    it('should throw NotFoundError if not found', async () => {
+    it('should throw a NotFoundError when attempting to delete a non-existent label', async () => {
       vi.mocked(mockLabelRepo.findById).mockResolvedValue(null);
 
       await expect(useCase.execute('label-1')).rejects.toThrow(NotFoundError);
@@ -63,7 +69,7 @@ describe('Label Use Cases', () => {
   describe('UpdateLabelUseCase', () => {
     const useCase = new UpdateLabelUseCase(mockLabelRepo);
 
-    it('should update label name and color', async () => {
+    it('should successfully update label properties (name and color) when provided', async () => {
       vi.mocked(mockLabelRepo.findById).mockResolvedValue(label);
 
       const result = await useCase.execute('label-1', { name: 'Updated', color: '#00ff00' });
@@ -72,13 +78,13 @@ describe('Label Use Cases', () => {
       expect(mockLabelRepo.update).toHaveBeenCalled();
     });
 
-    it('should throw NotFoundError if not found', async () => {
+    it('should throw a NotFoundError when attempting to update a non-existent label', async () => {
       vi.mocked(mockLabelRepo.findById).mockResolvedValue(null);
 
       await expect(useCase.execute('label-1', { name: 'New' })).rejects.toThrow(NotFoundError);
     });
 
-    it('should partially update', async () => {
+    it('should only update provided fields and keep others unchanged (partial update)', async () => {
       vi.mocked(mockLabelRepo.findById).mockResolvedValue(label);
       label.name = 'Urgent'; // Reset
       label.color = '#ff0000'; // Reset
@@ -92,7 +98,7 @@ describe('Label Use Cases', () => {
   describe('ListLabelsUseCase', () => {
     const useCase = new ListLabelsUseCase(mockLabelRepo);
 
-    it('should list labels', async () => {
+    it('should return a paginated list of labels', async () => {
       vi.mocked(mockLabelRepo.findAll).mockResolvedValue({
         items: [label],
         total: 1,

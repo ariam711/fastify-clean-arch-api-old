@@ -9,6 +9,12 @@ import { Slug } from '@domain/value-objects/slug.js';
 import { UniqueEntityId } from '@domain/value-objects/unique-entity-id.js';
 import { describe, expect, it, vi } from 'vitest';
 
+/**
+ * Unit Tests for Project Use Cases
+ *
+ * Covers CRUD operations for Projects: Get, Delete, Update, and List.
+ * Mocks the ProjectRepository to isolate business logic.
+ */
 describe('Project Use Cases', () => {
   const mockProjectRepo = {
     findById: vi.fn(),
@@ -29,7 +35,7 @@ describe('Project Use Cases', () => {
   describe('GetProjectUseCase', () => {
     const useCase = new GetProjectUseCase(mockProjectRepo);
 
-    it('should return project if found', async () => {
+    it('should successfully retrieve a project when it exists', async () => {
       vi.mocked(mockProjectRepo.findById).mockResolvedValue(project);
 
       const result = await useCase.execute('proj-1');
@@ -37,7 +43,7 @@ describe('Project Use Cases', () => {
       expect(result.name).toBe('Test Project');
     });
 
-    it('should throw NotFoundError if not found', async () => {
+    it('should throw a NotFoundError when the project does not exist', async () => {
       vi.mocked(mockProjectRepo.findById).mockResolvedValue(null);
 
       await expect(useCase.execute('proj-1')).rejects.toThrow(NotFoundError);
@@ -47,14 +53,14 @@ describe('Project Use Cases', () => {
   describe('DeleteProjectUseCase', () => {
     const useCase = new DeleteProjectUseCase(mockProjectRepo);
 
-    it('should delete project if found', async () => {
+    it('should successfully delete a project when it exists', async () => {
       vi.mocked(mockProjectRepo.findById).mockResolvedValue(project);
 
       await useCase.execute('proj-1');
       expect(mockProjectRepo.delete).toHaveBeenCalledWith('proj-1');
     });
 
-    it('should throw NotFoundError if not found', async () => {
+    it('should throw a NotFoundError when attempting to delete a non-existent project', async () => {
       vi.mocked(mockProjectRepo.findById).mockResolvedValue(null);
 
       await expect(useCase.execute('proj-1')).rejects.toThrow(NotFoundError);
@@ -64,7 +70,7 @@ describe('Project Use Cases', () => {
   describe('UpdateProjectUseCase', () => {
     const useCase = new UpdateProjectUseCase(mockProjectRepo);
 
-    it('should update project name', async () => {
+    it('should successfully update the project name when provided', async () => {
       vi.mocked(mockProjectRepo.findById).mockResolvedValue(project);
 
       const result = await useCase.execute('proj-1', { name: 'Updated Name' });
@@ -73,13 +79,13 @@ describe('Project Use Cases', () => {
       expect(project.name).toBe('Updated Name');
     });
 
-    it('should throw NotFoundError if not found', async () => {
+    it('should throw a NotFoundError when attempting to update a non-existent project', async () => {
       vi.mocked(mockProjectRepo.findById).mockResolvedValue(null);
 
       await expect(useCase.execute('proj-1', { name: 'New' })).rejects.toThrow(NotFoundError);
     });
 
-    it('should not update if name is not provided', async () => {
+    it('should not modify the project name if no new name is provided (partial update)', async () => {
       vi.mocked(mockProjectRepo.findById).mockResolvedValue(project);
       project.name = 'Test Project'; // Reset
 
@@ -92,7 +98,7 @@ describe('Project Use Cases', () => {
   describe('ListProjectsUseCase', () => {
     const useCase = new ListProjectsUseCase(mockProjectRepo);
 
-    it('should list projects', async () => {
+    it('should return a paginated list of projects', async () => {
       vi.mocked(mockProjectRepo.findAll).mockResolvedValue({
         items: [project],
         total: 1,

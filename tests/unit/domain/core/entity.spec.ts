@@ -8,8 +8,14 @@ class TestEntity extends Entity<{ name: string }> {
   }
 }
 
+/**
+ * Unit Tests for Entity Base Class
+ *
+ * Verifies the core behavior of Domain Entities, particularly identity and equality.
+ * Uses a concrete TestEntity implementation to test the abstract base class.
+ */
 describe('Entity Base Class', () => {
-  it('should verify equality by ID', () => {
+  it('should consider two entities equal when they share the same ID', () => {
     const id = new UniqueEntityId();
     const entity1 = TestEntity.create({ name: 'test' }, id);
     const entity2 = TestEntity.create({ name: 'other' }, id); // Same ID, different props
@@ -17,26 +23,26 @@ describe('Entity Base Class', () => {
     expect(entity1.equals(entity2)).toBe(true);
   });
 
-  it('should distinguish entities with different IDs', () => {
+  it('should consider two entities unequal when they have different IDs', () => {
     const entity1 = TestEntity.create({ name: 'test' });
     const entity2 = TestEntity.create({ name: 'test' });
 
     expect(entity1.equals(entity2)).toBe(false);
   });
 
-  it('should return false for null/undefined equality', () => {
+  it('should return false when comparing with null or undefined', () => {
     const entity = TestEntity.create({ name: 'test' });
     // @ts-expect-error: testing null
     expect(entity.equals(null)).toBe(false);
     expect(entity.equals(undefined)).toBe(false);
   });
 
-  it('should return true for same reference equality', () => {
+  it('should return true when comparing an entity with itself (reference equality)', () => {
     const entity = TestEntity.create({ name: 'test' });
     expect(entity.equals(entity)).toBe(true);
   });
 
-  it('should return false for non-Entity objects', () => {
+  it('should return false when comparing with a non-Entity object', () => {
     const entity = TestEntity.create({ name: 'test' });
     // @ts-expect-error: testing invalid object
     expect(entity.equals({})).toBe(false);
