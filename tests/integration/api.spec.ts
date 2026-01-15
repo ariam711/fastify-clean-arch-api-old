@@ -106,75 +106,284 @@ describe('Integration Tests', () => {
     await mongod.stop();
   });
 
-  it('should handle the full lifecycle', async () => {
-    // 1. Create Project
-    const createProjectRes = await app.inject({
-      method: 'POST',
-      url: '/projects',
-      payload: { name: 'Integration Project', slug: 'integration-project' },
-    });
-    expect(createProjectRes.statusCode).toBe(201);
-    const project = createProjectRes.json();
-    expect(project.id).toBeDefined();
+  describe('Projects API', () => {
+    it('should create, get, update, list and delete a project', async () => {
+      // 1. Create
+      const createRes = await app.inject({
+        method: 'POST',
+        url: '/projects',
+        payload: { name: 'CRUD Project', slug: 'crud-project' },
+      });
+      expect(createRes.statusCode).toBe(201);
+      const project = createRes.json();
+      expect(project.name).toBe('CRUD Project');
 
-    // 2. Create Label
-    const createLabelRes = await app.inject({
-      method: 'POST',
-      url: '/labels',
-      payload: { name: 'Urgent', color: '#ff0000' },
-    });
-    expect(createLabelRes.statusCode).toBe(201);
-    const label = createLabelRes.json();
+      // 2. Get
+      const getRes = await app.inject({
+        method: 'GET',
+        url: `/projects/${project.id}`,
+      });
+      expect(getRes.statusCode).toBe(200);
+      expect(getRes.json().id).toBe(project.id);
 
-    // 3. Create Task
-    const createTaskRes = await app.inject({
-      method: 'POST',
-      url: '/tasks',
-      payload: {
-        title: 'Fix Bug',
-        projectId: project.id,
-        labelIds: [label.id],
-      },
-    });
-    expect(createTaskRes.statusCode).toBe(201);
-    const task = createTaskRes.json();
-    expect(task.projectId).toBe(project.id);
-    expect(task.labelIds).toContain(label.id);
+      // 3. Update
+      const updateRes = await app.inject({
+        method: 'PUT',
+        url: `/projects/${project.id}`,
+        payload: { name: 'Updated Project' },
+      });
+      expect(updateRes.statusCode).toBe(200);
+      expect(updateRes.json().name).toBe('Updated Project');
 
-    // 4. List Tasks
-    const listTasksRes = await app.inject({
-      method: 'GET',
-      url: '/tasks',
-      query: { projectId: project.id },
-    });
-    expect(listTasksRes.statusCode).toBe(200);
-    const list = listTasksRes.json();
-    expect(list.items).toHaveLength(1);
-    expect(list.items[0].id).toBe(task.id);
+      // 4. List
+      const listRes = await app.inject({
+        method: 'GET',
+        url: '/projects',
+      });
+      expect(listRes.statusCode).toBe(200);
+      expect(listRes.json().items.length).toBeGreaterThan(0);
 
-    // 5. Update Task Status
-    const updateTaskRes = await app.inject({
-      method: 'PUT',
-      url: `/tasks/${task.id}`,
-      payload: { status: 'completed' },
-    });
-    expect(updateTaskRes.statusCode).toBe(200);
-    expect(updateTaskRes.json().status).toBe('completed');
+      // 5. Delete
+      const deleteRes = await app.inject({
+        method: 'DELETE',
+        url: `/projects/${project.id}`,
+      });
+      expect(deleteRes.statusCode).toBe(204);
 
-    // 6. Filter by Status
-    const filterRes = await app.inject({
-      method: 'GET',
-      url: '/tasks',
-      query: { status: 'completed' },
+      // 6. Verify Delete
+      const get404 = await app.inject({
+        method: 'GET',
+        url: `/projects/${project.id}`,
+      });
+      expect(get404.statusCode).toBe(404);
     });
-    expect(filterRes.json().items).toHaveLength(1);
 
-    // 7. Validation Error
-    const invalidRes = await app.inject({
-      method: 'POST',
-      url: '/projects',
-      payload: { name: '' }, // Missing slug
+    it('should return 404 for non-existent project', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: '/projects/11111111-1111-1111-1111-111111111111',
+      });
+      if (res.statusCode !== 404) {
+        console.log('Failed Project 404 Response:', res.payload);
+      }
+      expect(res.statusCode).toBe(404);
     });
-    expect(invalidRes.statusCode).toBe(400);
+  });
+
+  describe('Labels API', () => {
+    it('should create, get, update, list and delete a label', async () => {
+      // 1. Create
+      const createRes = await app.inject({
+        method: 'POST',
+        url: '/labels',
+        payload: { name: 'CRUD Label', color: '#00ff00' },
+      });
+      expect(createRes.statusCode).toBe(201);
+      const label = createRes.json();
+
+      // 2. Get
+      const getRes = await app.inject({
+        method: 'GET',
+        url: `/labels/${label.id}`,
+      });
+      expect(getRes.statusCode).toBe(200);
+      expect(getRes.json().id).toBe(label.id);
+
+      // 3. Update
+      const updateRes = await app.inject({
+        method: 'PUT',
+        url: `/labels/${label.id}`,
+        payload: { color: '#0000ff' },
+      });
+      expect(updateRes.statusCode).toBe(200);
+      expect(updateRes.json().color).toBe('#0000ff');
+
+      // 4. List
+      const listRes = await app.inject({
+        method: 'GET',
+        url: '/labels',
+      });
+      expect(listRes.statusCode).toBe(200);
+      expect(listRes.json().items.length).toBeGreaterThan(0);
+
+      // 5. Delete
+      const deleteRes = await app.inject({
+        method: 'DELETE',
+        url: `/labels/${label.id}`,
+      });
+      expect(deleteRes.statusCode).toBe(204);
+
+      // 6. Verify Delete
+      const get404 = await app.inject({
+        method: 'GET',
+        url: `/labels/${label.id}`,
+      });
+      expect(get404.statusCode).toBe(404);
+    });
+  });
+
+  describe('Tasks API', () => {
+    let projectId: string;
+    let labelId: string;
+
+    beforeAll(async () => {
+      // Setup Project and Label for tasks
+      const pRes = await app.inject({
+        method: 'POST',
+        url: '/projects',
+        payload: { name: 'Task Project', slug: 'task-project' },
+      });
+      projectId = pRes.json().id;
+
+      const lRes = await app.inject({
+        method: 'POST',
+        url: '/labels',
+        payload: { name: 'Task Label', color: '#123456' },
+      });
+      labelId = lRes.json().id;
+    });
+
+    it('should create, get, update, list and delete a task', async () => {
+      // 1. Create
+      const createRes = await app.inject({
+        method: 'POST',
+        url: '/tasks',
+        payload: {
+          title: 'CRUD Task',
+          projectId,
+          labelIds: [labelId],
+        },
+      });
+      expect(createRes.statusCode).toBe(201);
+      const task = createRes.json();
+
+      // 2. Get
+      const getRes = await app.inject({
+        method: 'GET',
+        url: `/tasks/${task.id}`,
+      });
+      expect(getRes.statusCode).toBe(200);
+      expect(getRes.json().title).toBe('CRUD Task');
+
+      // 3. Update
+      const updateRes = await app.inject({
+        method: 'PUT',
+        url: `/tasks/${task.id}`,
+        payload: { title: 'Updated Task Title' },
+      });
+      expect(updateRes.statusCode).toBe(200);
+      expect(updateRes.json().title).toBe('Updated Task Title');
+
+      // 4. List (Simple)
+      const listRes = await app.inject({
+        method: 'GET',
+        url: '/tasks',
+      });
+      expect(listRes.statusCode).toBe(200);
+      expect(listRes.json().items.find((t: any) => t.id === task.id)).toBeDefined();
+
+      // 5. Delete
+      const deleteRes = await app.inject({
+        method: 'DELETE',
+        url: `/tasks/${task.id}`,
+      });
+      expect(deleteRes.statusCode).toBe(204);
+
+      // 6. Verify Delete
+      const get404 = await app.inject({
+        method: 'GET',
+        url: `/tasks/${task.id}`,
+      });
+      expect(get404.statusCode).toBe(404);
+    });
+
+    it('should fail to create task with invalid project', async () => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/tasks',
+        payload: {
+          title: 'Orphan Task',
+          projectId: '11111111-1111-1111-1111-111111111111',
+        },
+      });
+      if (res.statusCode !== 404) {
+        console.log('Failed Task Creation Response:', res.payload);
+      }
+      expect(res.statusCode).toBe(404);
+    });
+  });
+
+  describe('End-to-End Workflow', () => {
+    it('should handle the full lifecycle', async () => {
+      // 1. Create Project
+      const createProjectRes = await app.inject({
+        method: 'POST',
+        url: '/projects',
+        payload: { name: 'Integration Project', slug: 'integration-project' },
+      });
+      expect(createProjectRes.statusCode).toBe(201);
+      const project = createProjectRes.json();
+      expect(project.id).toBeDefined();
+
+      // 2. Create Label
+      const createLabelRes = await app.inject({
+        method: 'POST',
+        url: '/labels',
+        payload: { name: 'Urgent', color: '#ff0000' },
+      });
+      expect(createLabelRes.statusCode).toBe(201);
+      const label = createLabelRes.json();
+
+      // 3. Create Task
+      const createTaskRes = await app.inject({
+        method: 'POST',
+        url: '/tasks',
+        payload: {
+          title: 'Fix Bug',
+          projectId: project.id,
+          labelIds: [label.id],
+        },
+      });
+      expect(createTaskRes.statusCode).toBe(201);
+      const task = createTaskRes.json();
+      expect(task.projectId).toBe(project.id);
+      expect(task.labelIds).toContain(label.id);
+
+      // 4. List Tasks
+      const listTasksRes = await app.inject({
+        method: 'GET',
+        url: '/tasks',
+        query: { projectId: project.id },
+      });
+      expect(listTasksRes.statusCode).toBe(200);
+      const list = listTasksRes.json();
+      expect(list.items).toHaveLength(1);
+      expect(list.items[0].id).toBe(task.id);
+
+      // 5. Update Task Status
+      const updateTaskRes = await app.inject({
+        method: 'PUT',
+        url: `/tasks/${task.id}`,
+        payload: { status: 'completed' },
+      });
+      expect(updateTaskRes.statusCode).toBe(200);
+      expect(updateTaskRes.json().status).toBe('completed');
+
+      // 6. Filter by Status
+      const filterRes = await app.inject({
+        method: 'GET',
+        url: '/tasks',
+        query: { status: 'completed' },
+      });
+      expect(filterRes.json().items).toHaveLength(1);
+
+      // 7. Validation Error
+      const invalidRes = await app.inject({
+        method: 'POST',
+        url: '/projects',
+        payload: { name: '' }, // Missing slug
+      });
+      expect(invalidRes.statusCode).toBe(400);
+    });
   });
 });
