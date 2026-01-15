@@ -79,6 +79,8 @@ http://localhost:3000/docs
 
 ## Architecture Overview
 
+> **Note**: For a detailed deep-dive, please read the [Architecture Documentation](./docs/ARCHITECTURE.md).
+
 - **Domain**: Pure TypeScript entities, Value Objects, and repository interfaces. No external deps.
 - **Application**: Use Cases (Interactors) implementing business logic. Depends only on Domain.
 - **Infrastructure**:
