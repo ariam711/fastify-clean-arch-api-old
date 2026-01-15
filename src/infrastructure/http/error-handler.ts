@@ -37,7 +37,7 @@ export const errorHandler = (error: FastifyError, request: FastifyRequest, reply
     reply.status(400).send({
       statusCode: 400,
       error: 'Bad Request',
-      message: 'Validation Error',
+      message: error.message, // Use the actual error message from AJV/TypeBox
       details: error.validation,
     });
     return;

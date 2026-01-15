@@ -68,6 +68,7 @@ describe('Error Handler', () => {
 
   it('should handle Fastify validation errors', () => {
     const error = {
+      message: 'Validation failed',
       validation: [{ message: 'Field required' }],
     } as unknown as FastifyError;
     errorHandler(error, mockRequest, mockReply);
@@ -76,7 +77,7 @@ describe('Error Handler', () => {
     expect(mockReply.send).toHaveBeenCalledWith({
       statusCode: 400,
       error: 'Bad Request',
-      message: 'Validation Error',
+      message: 'Validation failed',
       details: [{ message: 'Field required' }],
     });
   });
