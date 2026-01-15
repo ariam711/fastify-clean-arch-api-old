@@ -1,16 +1,12 @@
+import { ValueObject } from '@domain/value-objects/value-object.js';
 import { describe, expect, it } from 'vitest';
-import { ValueObject } from '../../../../src/domain/value-objects/value-object.js';
 
 interface TestProps {
   name: string;
   age: number;
 }
 
-class TestValueObject extends ValueObject<TestProps> {
-  constructor(props: TestProps) {
-    super(props);
-  }
-}
+class TestValueObject extends ValueObject<TestProps> {}
 
 describe('ValueObject', () => {
   it('should be equal if props are equal', () => {

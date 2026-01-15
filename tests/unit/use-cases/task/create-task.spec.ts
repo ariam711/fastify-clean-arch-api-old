@@ -1,9 +1,9 @@
+import { CreateTaskUseCase } from '@app/use-cases/task/create-task.js';
+import { NotFoundError } from '@domain/errors/not-found-error.js';
+import type { LabelRepository } from '@domain/repositories/label-repository.js';
+import type { ProjectRepository } from '@domain/repositories/project-repository.js';
+import type { TaskRepository } from '@domain/repositories/task-repository.js';
 import { describe, expect, it, vi } from 'vitest';
-import { CreateTaskUseCase } from '../../../../src/application/use-cases/task/create-task.js';
-import { NotFoundError } from '../../../../src/domain/errors/not-found-error.js';
-import type { LabelRepository } from '../../../../src/domain/repositories/label-repository.js';
-import type { ProjectRepository } from '../../../../src/domain/repositories/project-repository.js';
-import type { TaskRepository } from '../../../../src/domain/repositories/task-repository.js';
 
 describe('CreateTaskUseCase', () => {
   const mockTaskRepo = {

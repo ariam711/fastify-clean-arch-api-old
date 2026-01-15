@@ -1,26 +1,29 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
-import type { Db, Collection } from 'mongodb';
-import { MongoLabelRepository } from '../../../../../../src/infrastructure/persistence/mongodb/repositories/mongo-label-repository.js';
-import { Label } from '../../../../../../src/domain/entities/label.js';
-import { UniqueEntityId } from '../../../../../../src/domain/value-objects/unique-entity-id.js';
+import { Label } from '@domain/entities/label.js';
+import { UniqueEntityId } from '@domain/value-objects/unique-entity-id.js';
+import { MongoLabelRepository } from '@infra/persistence/mongodb/repositories/mongo-label-repository.js';
+import type { Db } from 'mongodb';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 describe('MongoLabelRepository', () => {
   let repository: MongoLabelRepository;
   let mockDb: Db;
-  let mockCollection: Collection;
+  // biome-ignore lint/suspicious/noExplicitAny: mock
+  let mockCollection: any;
 
   beforeEach(() => {
     mockCollection = {
       insertOne: vi.fn(),
       findOne: vi.fn(),
       find: vi.fn().mockReturnThis(),
+      sort: vi.fn().mockReturnThis(),
       skip: vi.fn().mockReturnThis(),
       limit: vi.fn().mockReturnThis(),
       toArray: vi.fn(),
       countDocuments: vi.fn(),
       updateOne: vi.fn(),
+      replaceOne: vi.fn(),
       deleteOne: vi.fn(),
-    } as unknown as Collection;
+    };
 
     mockDb = {
       collection: vi.fn().mockReturnValue(mockCollection),
@@ -100,10 +103,7 @@ describe('MongoLabelRepository', () => {
   describe('update', () => {
     it('should update label', async () => {
       await repository.update(label);
-      expect(mockCollection.updateOne).toHaveBeenCalledWith(
-        { _id: 'label-1' },
-        { $set: { name: 'Urgent', color: '#ff0000' } },
-      );
+      expect(mockCollection.replaceOne).toHaveBeenCalledWith({ _id: 'label-1' }, labelDoc);
     });
   });
 

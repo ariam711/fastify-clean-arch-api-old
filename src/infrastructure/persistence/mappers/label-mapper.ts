@@ -1,7 +1,8 @@
-import { Label } from '../../../domain/entities/label.js';
-import { UniqueEntityId } from '../../../domain/value-objects/unique-entity-id.js';
+import { Label } from '@domain/entities/label.js';
+import { UniqueEntityId } from '@domain/value-objects/unique-entity-id.js';
 import type { LabelDocument } from '../mongodb/types.js';
 
+// biome-ignore lint/complexity/noStaticOnlyClass: Mapper pattern
 export class LabelMapper {
   static toDomain(raw: LabelDocument): Label {
     return Label.create(

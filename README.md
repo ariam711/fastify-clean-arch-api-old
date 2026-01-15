@@ -14,6 +14,10 @@ A robust REST API built with Fastify v5+, TypeScript, and Clean Architecture pri
 - **Documentation**: Auto-generated OpenAPI (Swagger) docs.
 - **Testing**: Unit and Integration tests with Vitest.
 
+## Contributing
+
+Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for details on our code of conduct, and the process for submitting pull requests.
+
 ## Prerequisites
 
 - Node.js >= 24

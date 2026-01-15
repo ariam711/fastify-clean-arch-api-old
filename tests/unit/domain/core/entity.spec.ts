@@ -1,6 +1,6 @@
+import { Entity } from '@domain/core/entity.js';
+import { UniqueEntityId } from '@domain/value-objects/unique-entity-id.js';
 import { describe, expect, it } from 'vitest';
-import { Entity } from '../../../../src/domain/core/entity.js';
-import { UniqueEntityId } from '../../../../src/domain/value-objects/unique-entity-id.js';
 
 class TestEntity extends Entity<{ name: string }> {
   static create(props: { name: string }, id?: UniqueEntityId): TestEntity {

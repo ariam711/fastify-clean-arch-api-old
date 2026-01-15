@@ -1,14 +1,15 @@
-import { Project } from '../../../domain/entities/project.js';
-import { ConflictError } from '../../../domain/errors/conflict-error.js';
-import type { ProjectRepository } from '../../../domain/repositories/project-repository.js';
-import { Slug } from '../../../domain/value-objects/slug.js';
-import { UniqueEntityId } from '../../../domain/value-objects/unique-entity-id.js';
+import type { UseCase } from '@domain/core/use-case.js';
+import { Project } from '@domain/entities/project.js';
+import { ConflictError } from '@domain/errors/conflict-error.js';
+import type { ProjectRepository } from '@domain/repositories/project-repository.js';
+import { Slug } from '@domain/value-objects/slug.js';
+import { UniqueEntityId } from '@domain/value-objects/unique-entity-id.js';
 import type { CreateProjectDTO, ProjectOutputDTO } from '../../dtos/project-dtos.js';
 
 /**
  * Use case for creating a new Project.
  */
-export class CreateProjectUseCase {
+export class CreateProjectUseCase implements UseCase<CreateProjectDTO, ProjectOutputDTO> {
   constructor(private readonly projectRepo: ProjectRepository) {}
 
   /**
@@ -25,11 +26,14 @@ export class CreateProjectUseCase {
       throw new ConflictError('Project with this slug already exists');
     }
 
-    const project = Project.create({
-      name: input.name,
-      slug: slug,
-      createdAt: new Date(),
-    }, new UniqueEntityId());
+    const project = Project.create(
+      {
+        name: input.name,
+        slug: slug,
+        createdAt: new Date(),
+      },
+      new UniqueEntityId(),
+    );
 
     await this.projectRepo.create(project);
 

@@ -1,10 +1,10 @@
+import type { CreateLabelDTO, LabelOutputDTO, UpdateLabelDTO } from '@app/dtos/label-dtos.js';
+import type { CreateLabelUseCase } from '@app/use-cases/label/create-label.js';
+import type { DeleteLabelUseCase } from '@app/use-cases/label/delete-label.js';
+import type { GetLabelUseCase } from '@app/use-cases/label/get-label.js';
+import type { ListLabelsUseCase } from '@app/use-cases/label/list-labels.js';
+import type { UpdateLabelUseCase } from '@app/use-cases/label/update-label.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import type { CreateLabelDTO, UpdateLabelDTO } from '../../../application/dtos/label-dtos.js';
-import type { CreateLabelUseCase } from '../../../application/use-cases/label/create-label.js';
-import type { DeleteLabelUseCase } from '../../../application/use-cases/label/delete-label.js';
-import type { GetLabelUseCase } from '../../../application/use-cases/label/get-label.js';
-import type { ListLabelsUseCase } from '../../../application/use-cases/label/list-labels.js';
-import type { UpdateLabelUseCase } from '../../../application/use-cases/label/update-label.js';
 
 export class LabelController {
   constructor(
@@ -32,7 +32,7 @@ export class LabelController {
     const result = await this.listLabels.execute({ limit: limit ?? 20, offset: offset ?? 0 });
     return {
       ...result,
-      items: result.items.map((item) => ({ ...item, createdAt: item.createdAt.toISOString() })),
+      items: result.items.map((item: LabelOutputDTO) => ({ ...item, createdAt: item.createdAt.toISOString() })),
     };
   }
 

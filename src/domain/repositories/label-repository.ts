@@ -9,27 +9,27 @@ export interface LabelRepository {
    * Persists a new label.
    */
   create(label: Label): Promise<void>;
-  
+
   /**
    * Finds a label by its unique ID.
    */
   findById(id: string): Promise<Label | null>;
-  
+
   /**
    * Finds a label by its name.
    */
   findByName(name: string): Promise<Label | null>;
-  
+
   /**
    * Retrieves a paginated list of labels.
    */
   findAll(pagination: PaginationParams): Promise<PaginatedResult<Label>>;
-  
+
   /**
    * Updates an existing label.
    */
   update(label: Label): Promise<void>;
-  
+
   /**
    * Deletes a label by its ID.
    */

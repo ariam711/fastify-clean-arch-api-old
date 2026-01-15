@@ -1,8 +1,8 @@
-import { Task } from '../../../domain/entities/task.js';
-import { type TaskStatus } from '../../../domain/entities/task.js';
-import { UniqueEntityId } from '../../../domain/value-objects/unique-entity-id.js';
+import { Task, type TaskStatus } from '@domain/entities/task.js';
+import { UniqueEntityId } from '@domain/value-objects/unique-entity-id.js';
 import type { TaskDocument } from '../mongodb/types.js';
 
+// biome-ignore lint/complexity/noStaticOnlyClass: Mapper pattern
 export class TaskMapper {
   static toDomain(raw: TaskDocument): Task {
     return Task.create(

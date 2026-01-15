@@ -1,7 +1,7 @@
+import { Project } from '@domain/entities/project.js';
+import { ValidationError } from '@domain/errors/validation-error.js';
+import { Slug } from '@domain/value-objects/slug.js';
 import { describe, expect, it } from 'vitest';
-import { Project } from '../../../../src/domain/entities/project.js';
-import { ValidationError } from '../../../../src/domain/errors/validation-error.js';
-import { Slug } from '../../../../src/domain/value-objects/slug.js';
 
 describe('Project Entity', () => {
   it('should create a valid project', () => {
@@ -29,9 +29,9 @@ describe('Project Entity', () => {
 
   it('should throw error when slug is missing', () => {
     expect(() =>
-      // biome-ignore lint/suspicious/noExplicitAny: test
       Project.create({
         name: 'Test Project',
+        // biome-ignore lint/suspicious/noExplicitAny: test
         slug: null as any,
         createdAt: new Date(),
       }),

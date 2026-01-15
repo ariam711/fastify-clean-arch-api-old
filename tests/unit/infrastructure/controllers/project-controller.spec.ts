@@ -1,11 +1,12 @@
+import type { CreateProjectDTO, UpdateProjectDTO } from '@app/dtos/project-dtos.js';
+import type { CreateProjectUseCase } from '@app/use-cases/project/create-project.js';
+import type { DeleteProjectUseCase } from '@app/use-cases/project/delete-project.js';
+import type { GetProjectUseCase } from '@app/use-cases/project/get-project.js';
+import type { ListProjectsUseCase } from '@app/use-cases/project/list-projects.js';
+import type { UpdateProjectUseCase } from '@app/use-cases/project/update-project.js';
+import { ProjectController } from '@infra/http/controllers/project-controller.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { describe, expect, it, vi } from 'vitest';
-import type { CreateProjectUseCase } from '../../../../src/application/use-cases/project/create-project.js';
-import type { DeleteProjectUseCase } from '../../../../src/application/use-cases/project/delete-project.js';
-import type { GetProjectUseCase } from '../../../../src/application/use-cases/project/get-project.js';
-import type { ListProjectsUseCase } from '../../../../src/application/use-cases/project/list-projects.js';
-import type { UpdateProjectUseCase } from '../../../../src/application/use-cases/project/update-project.js';
-import { ProjectController } from '../../../../src/infrastructure/http/controllers/project-controller.js';
 
 describe('ProjectController', () => {
   const mockUseCases = {
@@ -39,7 +40,9 @@ describe('ProjectController', () => {
   describe('create', () => {
     it('should create project and return 201', async () => {
       vi.mocked(mockUseCases.createProject.execute).mockResolvedValue(projectDto);
-      const req = { body: { name: 'Project', slug: 'project' } } as FastifyRequest<{ Body: any }>;
+      const req = {
+        body: { name: 'Project', slug: 'project' },
+      } as unknown as FastifyRequest<{ Body: CreateProjectDTO }>;
 
       await controller.create(req, mockReply);
 
@@ -55,8 +58,15 @@ describe('ProjectController', () => {
 
   describe('list', () => {
     it('should list projects with defaults', async () => {
-      vi.mocked(mockUseCases.listProjects.execute).mockResolvedValue({ items: [projectDto], total: 1 });
-      const req = { query: {} } as FastifyRequest<{ Querystring: any }>;
+      vi.mocked(mockUseCases.listProjects.execute).mockResolvedValue({
+        items: [projectDto],
+        total: 1,
+        limit: 20,
+        offset: 0,
+      });
+      const req = { query: {} } as unknown as FastifyRequest<{
+        Querystring: { limit?: number; offset?: number };
+      }>;
 
       const result = await controller.list(req);
 
@@ -65,8 +75,15 @@ describe('ProjectController', () => {
     });
 
     it('should list projects with query params', async () => {
-      vi.mocked(mockUseCases.listProjects.execute).mockResolvedValue({ items: [], total: 0 });
-      const req = { query: { limit: 10, offset: 5 } } as FastifyRequest<{ Querystring: any }>;
+      vi.mocked(mockUseCases.listProjects.execute).mockResolvedValue({
+        items: [],
+        total: 0,
+        limit: 20,
+        offset: 0,
+      });
+      const req = {
+        query: { limit: 10, offset: 5 },
+      } as unknown as FastifyRequest<{ Querystring: { limit?: number; offset?: number } }>;
 
       await controller.list(req);
 
@@ -77,7 +94,7 @@ describe('ProjectController', () => {
   describe('get', () => {
     it('should get project', async () => {
       vi.mocked(mockUseCases.getProject.execute).mockResolvedValue(projectDto);
-      const req = { params: { id: '1' } } as FastifyRequest<{ Params: any }>;
+      const req = { params: { id: '1' } } as unknown as FastifyRequest<{ Params: { id: string } }>;
 
       const result = await controller.get(req);
 
@@ -89,7 +106,10 @@ describe('ProjectController', () => {
   describe('update', () => {
     it('should update project', async () => {
       vi.mocked(mockUseCases.updateProject.execute).mockResolvedValue(projectDto);
-      const req = { params: { id: '1' }, body: { name: 'Updated' } } as FastifyRequest<{ Params: any; Body: any }>;
+      const req = {
+        params: { id: '1' },
+        body: { name: 'Updated' },
+      } as unknown as FastifyRequest<{ Params: { id: string }; Body: UpdateProjectDTO }>;
 
       const result = await controller.update(req);
 
@@ -101,7 +121,7 @@ describe('ProjectController', () => {
   describe('delete', () => {
     it('should delete project and return 204', async () => {
       vi.mocked(mockUseCases.deleteProject.execute).mockResolvedValue(undefined);
-      const req = { params: { id: '1' } } as FastifyRequest<{ Params: any }>;
+      const req = { params: { id: '1' } } as unknown as FastifyRequest<{ Params: { id: string } }>;
 
       await controller.delete(req, mockReply);
 

@@ -1,11 +1,12 @@
+import type { CreateLabelDTO, UpdateLabelDTO } from '@app/dtos/label-dtos.js';
+import type { CreateLabelUseCase } from '@app/use-cases/label/create-label.js';
+import type { DeleteLabelUseCase } from '@app/use-cases/label/delete-label.js';
+import type { GetLabelUseCase } from '@app/use-cases/label/get-label.js';
+import type { ListLabelsUseCase } from '@app/use-cases/label/list-labels.js';
+import type { UpdateLabelUseCase } from '@app/use-cases/label/update-label.js';
+import { LabelController } from '@infra/http/controllers/label-controller.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { describe, expect, it, vi } from 'vitest';
-import type { CreateLabelUseCase } from '../../../../src/application/use-cases/label/create-label.js';
-import type { DeleteLabelUseCase } from '../../../../src/application/use-cases/label/delete-label.js';
-import type { GetLabelUseCase } from '../../../../src/application/use-cases/label/get-label.js';
-import type { ListLabelsUseCase } from '../../../../src/application/use-cases/label/list-labels.js';
-import type { UpdateLabelUseCase } from '../../../../src/application/use-cases/label/update-label.js';
-import { LabelController } from '../../../../src/infrastructure/http/controllers/label-controller.js';
 
 describe('LabelController', () => {
   const mockUseCases = {
@@ -39,7 +40,9 @@ describe('LabelController', () => {
   describe('create', () => {
     it('should create label and return 201', async () => {
       vi.mocked(mockUseCases.createLabel.execute).mockResolvedValue(labelDto);
-      const req = { body: { name: 'Label', color: '#000' } } as FastifyRequest<{ Body: any }>;
+      const req = { body: { name: 'Label', color: '#000' } } as unknown as FastifyRequest<{
+        Body: CreateLabelDTO;
+      }>;
 
       await controller.create(req, mockReply);
 
@@ -55,8 +58,15 @@ describe('LabelController', () => {
 
   describe('list', () => {
     it('should list labels with defaults', async () => {
-      vi.mocked(mockUseCases.listLabels.execute).mockResolvedValue({ items: [labelDto], total: 1 });
-      const req = { query: {} } as FastifyRequest<{ Querystring: any }>;
+      vi.mocked(mockUseCases.listLabels.execute).mockResolvedValue({
+        items: [labelDto],
+        total: 1,
+        limit: 20,
+        offset: 0,
+      });
+      const req = { query: {} } as unknown as FastifyRequest<{
+        Querystring: { limit?: number; offset?: number };
+      }>;
 
       const result = await controller.list(req);
 
@@ -68,7 +78,7 @@ describe('LabelController', () => {
   describe('get', () => {
     it('should get label', async () => {
       vi.mocked(mockUseCases.getLabel.execute).mockResolvedValue(labelDto);
-      const req = { params: { id: '1' } } as FastifyRequest<{ Params: any }>;
+      const req = { params: { id: '1' } } as unknown as FastifyRequest<{ Params: { id: string } }>;
 
       const result = await controller.get(req);
 
@@ -80,7 +90,10 @@ describe('LabelController', () => {
   describe('update', () => {
     it('should update label', async () => {
       vi.mocked(mockUseCases.updateLabel.execute).mockResolvedValue(labelDto);
-      const req = { params: { id: '1' }, body: { name: 'Updated' } } as FastifyRequest<{ Params: any; Body: any }>;
+      const req = {
+        params: { id: '1' },
+        body: { name: 'Updated' },
+      } as unknown as FastifyRequest<{ Params: { id: string }; Body: UpdateLabelDTO }>;
 
       const result = await controller.update(req);
 
@@ -92,7 +105,7 @@ describe('LabelController', () => {
   describe('delete', () => {
     it('should delete label and return 204', async () => {
       vi.mocked(mockUseCases.deleteLabel.execute).mockResolvedValue(undefined);
-      const req = { params: { id: '1' } } as FastifyRequest<{ Params: any }>;
+      const req = { params: { id: '1' } } as unknown as FastifyRequest<{ Params: { id: string } }>;
 
       await controller.delete(req, mockReply);
 

@@ -1,6 +1,6 @@
+import { Label } from '@domain/entities/label.js';
+import { ValidationError } from '@domain/errors/validation-error.js';
 import { describe, expect, it } from 'vitest';
-import { Label } from '../../../../src/domain/entities/label.js';
-import { ValidationError } from '../../../../src/domain/errors/validation-error.js';
 
 describe('Label Entity', () => {
   it('should create a valid label', () => {

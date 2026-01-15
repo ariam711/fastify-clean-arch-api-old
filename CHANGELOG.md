@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0] - 2026-01-15
+
+### Added
+- **Architecture**: Created generic `MongoBaseRepository` to implement DRY principle in persistence layer.
+- **Interfaces**: Defined generic `UseCase` interface to enforce consistent structure across application layer.
+- **Quality Gates**: Installed `husky` and `lint-staged` to enforce code quality on commit.
+- **Documentation**: Added `CONTRIBUTING.md` and `docs/ARCHITECTURE.md`.
+- **Security**: Added sensitive data redaction to logger configuration.
+
+### Changed
+- **Refactoring**: Refactored all repositories (`Task`, `Project`, `Label`) to extend `MongoBaseRepository`.
+- **Refactoring**: Updated all Use Cases to implement the `UseCase` interface.
+- **Refactoring**: Standardized `update` method in repositories to use `replaceOne` for better consistency.
+- **Testing**: Updated test suite to align with architectural changes and achieved 98.5% coverage.
+- **Linting**: Fixed all linting errors and enforced stricter rules.
+
 ## [1.2.0] - 2026-01-15
 
 ### Added

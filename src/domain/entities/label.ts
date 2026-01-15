@@ -1,6 +1,6 @@
 import { Entity } from '../core/entity.js';
 import { ValidationError } from '../errors/validation-error.js';
-import { UniqueEntityId } from '../value-objects/unique-entity-id.js';
+import type { UniqueEntityId } from '../value-objects/unique-entity-id.js';
 
 export interface LabelProps {
   name: string;

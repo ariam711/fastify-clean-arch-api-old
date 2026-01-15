@@ -1,13 +1,13 @@
+import { DeleteProjectUseCase } from '@app/use-cases/project/delete-project.js';
+import { GetProjectUseCase } from '@app/use-cases/project/get-project.js';
+import { ListProjectsUseCase } from '@app/use-cases/project/list-projects.js';
+import { UpdateProjectUseCase } from '@app/use-cases/project/update-project.js';
+import { Project } from '@domain/entities/project.js';
+import { NotFoundError } from '@domain/errors/not-found-error.js';
+import type { ProjectRepository } from '@domain/repositories/project-repository.js';
+import { Slug } from '@domain/value-objects/slug.js';
+import { UniqueEntityId } from '@domain/value-objects/unique-entity-id.js';
 import { describe, expect, it, vi } from 'vitest';
-import { DeleteProjectUseCase } from '../../../../src/application/use-cases/project/delete-project.js';
-import { GetProjectUseCase } from '../../../../src/application/use-cases/project/get-project.js';
-import { ListProjectsUseCase } from '../../../../src/application/use-cases/project/list-projects.js';
-import { UpdateProjectUseCase } from '../../../../src/application/use-cases/project/update-project.js';
-import { Project } from '../../../../src/domain/entities/project.js';
-import { NotFoundError } from '../../../../src/domain/errors/not-found-error.js';
-import type { ProjectRepository } from '../../../../src/domain/repositories/project-repository.js';
-import { Slug } from '../../../../src/domain/value-objects/slug.js';
-import { UniqueEntityId } from '../../../../src/domain/value-objects/unique-entity-id.js';
 
 describe('Project Use Cases', () => {
   const mockProjectRepo = {
@@ -70,7 +70,7 @@ describe('Project Use Cases', () => {
       const result = await useCase.execute('proj-1', { name: 'Updated Name' });
       expect(result.name).toBe('Updated Name');
       expect(mockProjectRepo.update).toHaveBeenCalled();
-      expect(project.name).toBe('Updated Name'); 
+      expect(project.name).toBe('Updated Name');
     });
 
     it('should throw NotFoundError if not found', async () => {
@@ -78,14 +78,14 @@ describe('Project Use Cases', () => {
 
       await expect(useCase.execute('proj-1', { name: 'New' })).rejects.toThrow(NotFoundError);
     });
-    
-    it('should not update if name is not provided', async () => {
-        vi.mocked(mockProjectRepo.findById).mockResolvedValue(project);
-        project.name = 'Test Project'; // Reset
 
-        const result = await useCase.execute('proj-1', {});
-        expect(result.name).toBe('Test Project');
-        expect(mockProjectRepo.update).toHaveBeenCalled();
+    it('should not update if name is not provided', async () => {
+      vi.mocked(mockProjectRepo.findById).mockResolvedValue(project);
+      project.name = 'Test Project'; // Reset
+
+      const result = await useCase.execute('proj-1', {});
+      expect(result.name).toBe('Test Project');
+      expect(mockProjectRepo.update).toHaveBeenCalled();
     });
   });
 

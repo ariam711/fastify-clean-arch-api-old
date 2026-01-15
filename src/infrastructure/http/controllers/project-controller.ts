@@ -1,10 +1,10 @@
+import type { CreateProjectDTO, ProjectOutputDTO, UpdateProjectDTO } from '@app/dtos/project-dtos.js';
+import type { CreateProjectUseCase } from '@app/use-cases/project/create-project.js';
+import type { DeleteProjectUseCase } from '@app/use-cases/project/delete-project.js';
+import type { GetProjectUseCase } from '@app/use-cases/project/get-project.js';
+import type { ListProjectsUseCase } from '@app/use-cases/project/list-projects.js';
+import type { UpdateProjectUseCase } from '@app/use-cases/project/update-project.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import type { CreateProjectDTO, UpdateProjectDTO } from '../../../application/dtos/project-dtos.js';
-import type { CreateProjectUseCase } from '../../../application/use-cases/project/create-project.js';
-import type { DeleteProjectUseCase } from '../../../application/use-cases/project/delete-project.js';
-import type { GetProjectUseCase } from '../../../application/use-cases/project/get-project.js';
-import type { ListProjectsUseCase } from '../../../application/use-cases/project/list-projects.js';
-import type { UpdateProjectUseCase } from '../../../application/use-cases/project/update-project.js';
 
 export class ProjectController {
   constructor(
@@ -32,7 +32,7 @@ export class ProjectController {
     const result = await this.listProjects.execute({ limit: limit ?? 20, offset: offset ?? 0 });
     return {
       ...result,
-      items: result.items.map((item) => ({ ...item, createdAt: item.createdAt.toISOString() })),
+      items: result.items.map((item: ProjectOutputDTO) => ({ ...item, createdAt: item.createdAt.toISOString() })),
     };
   }
 

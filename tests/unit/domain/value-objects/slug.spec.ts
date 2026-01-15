@@ -1,5 +1,5 @@
+import { Slug } from '@domain/value-objects/slug.js';
 import { describe, expect, it } from 'vitest';
-import { Slug } from '../../../../src/domain/value-objects/slug.js';
 
 describe('Slug Value Object', () => {
   it('should create a valid slug', () => {

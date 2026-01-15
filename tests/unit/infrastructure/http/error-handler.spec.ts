@@ -1,10 +1,10 @@
+import { ConflictError } from '@domain/errors/conflict-error.js';
+import { DomainError } from '@domain/errors/domain-error.js';
+import { NotFoundError } from '@domain/errors/not-found-error.js';
+import { ValidationError } from '@domain/errors/validation-error.js';
+import { errorHandler } from '@infra/http/error-handler.js';
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 import { describe, expect, it, vi } from 'vitest';
-import { ConflictError } from '../../../../src/domain/errors/conflict-error.js';
-import { DomainError } from '../../../../src/domain/errors/domain-error.js';
-import { NotFoundError } from '../../../../src/domain/errors/not-found-error.js';
-import { ValidationError } from '../../../../src/domain/errors/validation-error.js';
-import { errorHandler } from '../../../../src/infrastructure/http/error-handler.js';
 
 describe('Error Handler', () => {
   const mockRequest = {

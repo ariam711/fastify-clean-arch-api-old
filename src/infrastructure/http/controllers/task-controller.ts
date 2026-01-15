@@ -1,11 +1,11 @@
+import type { CreateTaskDTO, TaskOutputDTO, UpdateTaskDTO } from '@app/dtos/task-dtos.js';
+import type { CreateTaskUseCase } from '@app/use-cases/task/create-task.js';
+import type { DeleteTaskUseCase } from '@app/use-cases/task/delete-task.js';
+import type { GetTaskUseCase } from '@app/use-cases/task/get-task.js';
+import type { ListTasksUseCase } from '@app/use-cases/task/list-tasks.js';
+import type { UpdateTaskUseCase } from '@app/use-cases/task/update-task.js';
+import type { TaskStatus } from '@domain/entities/task.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import type { CreateTaskDTO, UpdateTaskDTO } from '../../../application/dtos/task-dtos.js';
-import type { CreateTaskUseCase } from '../../../application/use-cases/task/create-task.js';
-import type { DeleteTaskUseCase } from '../../../application/use-cases/task/delete-task.js';
-import type { GetTaskUseCase } from '../../../application/use-cases/task/get-task.js';
-import type { ListTasksUseCase } from '../../../application/use-cases/task/list-tasks.js';
-import type { UpdateTaskUseCase } from '../../../application/use-cases/task/update-task.js';
-import type { TaskStatus } from '../../../domain/entities/task.js';
 
 export class TaskController {
   constructor(
@@ -33,13 +33,19 @@ export class TaskController {
     }>,
   ) {
     const { limit, offset, projectId, labelId, status } = request.query;
-    const result = await this.listTasks.execute(
-      { limit: limit ?? 20, offset: offset ?? 0 },
-      { projectId, labelId, status },
-    );
+    const result = await this.listTasks.execute({
+      limit: limit ?? 20,
+      offset: offset ?? 0,
+      projectId,
+      labelId,
+      status,
+    });
     return {
       ...result,
-      items: result.items.map((item) => ({ ...item, createdAt: item.createdAt.toISOString() })),
+      items: result.items.map((item: TaskOutputDTO) => ({
+        ...item,
+        createdAt: item.createdAt.toISOString(),
+      })),
     };
   }
 

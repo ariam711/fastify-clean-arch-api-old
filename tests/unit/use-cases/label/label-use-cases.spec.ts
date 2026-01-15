@@ -1,12 +1,12 @@
+import { DeleteLabelUseCase } from '@app/use-cases/label/delete-label.js';
+import { GetLabelUseCase } from '@app/use-cases/label/get-label.js';
+import { ListLabelsUseCase } from '@app/use-cases/label/list-labels.js';
+import { UpdateLabelUseCase } from '@app/use-cases/label/update-label.js';
+import { Label } from '@domain/entities/label.js';
+import { NotFoundError } from '@domain/errors/not-found-error.js';
+import type { LabelRepository } from '@domain/repositories/label-repository.js';
+import { UniqueEntityId } from '@domain/value-objects/unique-entity-id.js';
 import { describe, expect, it, vi } from 'vitest';
-import { DeleteLabelUseCase } from '../../../../src/application/use-cases/label/delete-label.js';
-import { GetLabelUseCase } from '../../../../src/application/use-cases/label/get-label.js';
-import { ListLabelsUseCase } from '../../../../src/application/use-cases/label/list-labels.js';
-import { UpdateLabelUseCase } from '../../../../src/application/use-cases/label/update-label.js';
-import { Label } from '../../../../src/domain/entities/label.js';
-import { NotFoundError } from '../../../../src/domain/errors/not-found-error.js';
-import type { LabelRepository } from '../../../../src/domain/repositories/label-repository.js';
-import { UniqueEntityId } from '../../../../src/domain/value-objects/unique-entity-id.js';
 
 describe('Label Use Cases', () => {
   const mockLabelRepo = {
@@ -79,13 +79,13 @@ describe('Label Use Cases', () => {
     });
 
     it('should partially update', async () => {
-        vi.mocked(mockLabelRepo.findById).mockResolvedValue(label);
-        label.name = 'Urgent'; // Reset
-        label.color = '#ff0000'; // Reset
+      vi.mocked(mockLabelRepo.findById).mockResolvedValue(label);
+      label.name = 'Urgent'; // Reset
+      label.color = '#ff0000'; // Reset
 
-        const result = await useCase.execute('label-1', { color: '#0000ff' });
-        expect(result.name).toBe('Urgent'); // Unchanged
-        expect(result.color).toBe('#0000ff'); // Changed
+      const result = await useCase.execute('label-1', { color: '#0000ff' });
+      expect(result.name).toBe('Urgent'); // Unchanged
+      expect(result.color).toBe('#0000ff'); // Changed
     });
   });
 

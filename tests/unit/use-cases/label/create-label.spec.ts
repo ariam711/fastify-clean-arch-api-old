@@ -1,7 +1,7 @@
+import { CreateLabelUseCase } from '@app/use-cases/label/create-label.js';
+import { ConflictError } from '@domain/errors/conflict-error.js';
+import type { LabelRepository } from '@domain/repositories/label-repository.js';
 import { describe, expect, it, vi } from 'vitest';
-import { CreateLabelUseCase } from '../../../../src/application/use-cases/label/create-label.js';
-import { ConflictError } from '../../../../src/domain/errors/conflict-error.js';
-import type { LabelRepository } from '../../../../src/domain/repositories/label-repository.js';
 
 describe('CreateLabelUseCase', () => {
   const mockLabelRepo = {

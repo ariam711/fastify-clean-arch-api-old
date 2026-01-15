@@ -1,8 +1,8 @@
+import { ConflictError } from '@domain/errors/conflict-error.js';
+import { DomainError } from '@domain/errors/domain-error.js';
+import { NotFoundError } from '@domain/errors/not-found-error.js';
+import { ValidationError } from '@domain/errors/validation-error.js';
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
-import { ConflictError } from '../../domain/errors/conflict-error.js';
-import { DomainError } from '../../domain/errors/domain-error.js';
-import { NotFoundError } from '../../domain/errors/not-found-error.js';
-import { ValidationError } from '../../domain/errors/validation-error.js';
 
 interface ErrorMapping {
   statusCode: number;

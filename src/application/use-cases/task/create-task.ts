@@ -1,15 +1,16 @@
-import { Task } from '../../../domain/entities/task.js';
-import { NotFoundError } from '../../../domain/errors/not-found-error.js';
-import type { LabelRepository } from '../../../domain/repositories/label-repository.js';
-import type { ProjectRepository } from '../../../domain/repositories/project-repository.js';
-import type { TaskRepository } from '../../../domain/repositories/task-repository.js';
-import { UniqueEntityId } from '../../../domain/value-objects/unique-entity-id.js';
+import type { UseCase } from '@domain/core/use-case.js';
+import { Task } from '@domain/entities/task.js';
+import { NotFoundError } from '@domain/errors/not-found-error.js';
+import type { LabelRepository } from '@domain/repositories/label-repository.js';
+import type { ProjectRepository } from '@domain/repositories/project-repository.js';
+import type { TaskRepository } from '@domain/repositories/task-repository.js';
+import { UniqueEntityId } from '@domain/value-objects/unique-entity-id.js';
 import type { CreateTaskDTO, TaskOutputDTO } from '../../dtos/task-dtos.js';
 
 /**
  * Use case for creating a new Task.
  */
-export class CreateTaskUseCase {
+export class CreateTaskUseCase implements UseCase<CreateTaskDTO, TaskOutputDTO> {
   constructor(
     private readonly taskRepo: TaskRepository,
     private readonly projectRepo: ProjectRepository,

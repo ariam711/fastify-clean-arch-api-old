@@ -1,5 +1,5 @@
+import { UniqueEntityId } from '@domain/value-objects/unique-entity-id.js';
 import { describe, expect, it } from 'vitest';
-import { UniqueEntityId } from '../../../../src/domain/value-objects/unique-entity-id.js';
 
 describe('UniqueEntityId Value Object', () => {
   it('should create a valid UUID when no id provided', () => {

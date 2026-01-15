@@ -1,7 +1,7 @@
+import { CreateProjectUseCase } from '@app/use-cases/project/create-project.js';
+import { ConflictError } from '@domain/errors/conflict-error.js';
+import type { ProjectRepository } from '@domain/repositories/project-repository.js';
 import { describe, expect, it, vi } from 'vitest';
-import { CreateProjectUseCase } from '../../../src/application/use-cases/project/create-project.js';
-import { ConflictError } from '../../../src/domain/errors/conflict-error.js';
-import { ProjectRepository } from '../../../src/domain/repositories/project-repository.js';
 
 describe('CreateProjectUseCase', () => {
   it('should create a project successfully', async () => {

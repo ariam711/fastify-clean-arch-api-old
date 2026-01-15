@@ -1,13 +1,13 @@
+import { DeleteTaskUseCase } from '@app/use-cases/task/delete-task.js';
+import { GetTaskUseCase } from '@app/use-cases/task/get-task.js';
+import { ListTasksUseCase } from '@app/use-cases/task/list-tasks.js';
+import { UpdateTaskUseCase } from '@app/use-cases/task/update-task.js';
+import { Task } from '@domain/entities/task.js';
+import { NotFoundError } from '@domain/errors/not-found-error.js';
+import type { LabelRepository } from '@domain/repositories/label-repository.js';
+import type { TaskRepository } from '@domain/repositories/task-repository.js';
+import { UniqueEntityId } from '@domain/value-objects/unique-entity-id.js';
 import { describe, expect, it, vi } from 'vitest';
-import { DeleteTaskUseCase } from '../../../../src/application/use-cases/task/delete-task.js';
-import { GetTaskUseCase } from '../../../../src/application/use-cases/task/get-task.js';
-import { ListTasksUseCase } from '../../../../src/application/use-cases/task/list-tasks.js';
-import { UpdateTaskUseCase } from '../../../../src/application/use-cases/task/update-task.js';
-import { Task } from '../../../../src/domain/entities/task.js';
-import { NotFoundError } from '../../../../src/domain/errors/not-found-error.js';
-import type { LabelRepository } from '../../../../src/domain/repositories/label-repository.js';
-import type { TaskRepository } from '../../../../src/domain/repositories/task-repository.js';
-import { UniqueEntityId } from '../../../../src/domain/value-objects/unique-entity-id.js';
 
 describe('Task Use Cases', () => {
   const mockTaskRepo = {
@@ -73,6 +73,7 @@ describe('Task Use Cases', () => {
 
     it('should update task details', async () => {
       vi.mocked(mockTaskRepo.findById).mockResolvedValue(task);
+      // biome-ignore lint/suspicious/noExplicitAny: mock
       vi.mocked(mockLabelRepo.findById).mockResolvedValue({ id: 'label-2' } as any);
 
       const result = await useCase.execute('task-1', {
@@ -96,10 +97,10 @@ describe('Task Use Cases', () => {
     });
 
     it('should throw NotFoundError if label not found', async () => {
-        vi.mocked(mockTaskRepo.findById).mockResolvedValue(task);
-        vi.mocked(mockLabelRepo.findById).mockResolvedValue(null);
+      vi.mocked(mockTaskRepo.findById).mockResolvedValue(task);
+      vi.mocked(mockLabelRepo.findById).mockResolvedValue(null);
 
-        await expect(useCase.execute('task-1', { labelIds: ['missing'] })).rejects.toThrow(NotFoundError);
+      await expect(useCase.execute('task-1', { labelIds: ['missing'] })).rejects.toThrow(NotFoundError);
     });
   });
 

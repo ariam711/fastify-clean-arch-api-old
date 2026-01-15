@@ -26,7 +26,7 @@ export class Slug extends ValueObject<SlugProps> {
     if (!slug || slug.trim().length === 0) {
       throw new Error('Slug cannot be empty');
     }
-    
+
     // Basic validation logic (can be extended)
     const isValid = /^[a-z0-9-]+$/.test(slug);
     if (!isValid) {
@@ -48,7 +48,7 @@ export class Slug extends ValueObject<SlugProps> {
       .replace(/[^\w\s-]/g, '')
       .replace(/[\s_-]+/g, '-')
       .replace(/^-+|-+$/g, '');
-      
+
     return new Slug({ value: slugText });
   }
 }

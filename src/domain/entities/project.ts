@@ -1,7 +1,7 @@
 import { Entity } from '../core/entity.js';
 import { ValidationError } from '../errors/validation-error.js';
-import { Slug } from '../value-objects/slug.js';
-import { UniqueEntityId } from '../value-objects/unique-entity-id.js';
+import type { Slug } from '../value-objects/slug.js';
+import type { UniqueEntityId } from '../value-objects/unique-entity-id.js';
 
 export interface ProjectProps {
   name: string;

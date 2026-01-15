@@ -1,14 +1,15 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
-import type { Db, Collection } from 'mongodb';
-import { MongoProjectRepository } from '../../../../../../src/infrastructure/persistence/mongodb/repositories/mongo-project-repository.js';
-import { Project } from '../../../../../../src/domain/entities/project.js';
-import { UniqueEntityId } from '../../../../../../src/domain/value-objects/unique-entity-id.js';
-import { Slug } from '../../../../../../src/domain/value-objects/slug.js';
+import { Project } from '@domain/entities/project.js';
+import { Slug } from '@domain/value-objects/slug.js';
+import { UniqueEntityId } from '@domain/value-objects/unique-entity-id.js';
+import { MongoProjectRepository } from '@infra/persistence/mongodb/repositories/mongo-project-repository.js';
+import type { Db } from 'mongodb';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 describe('MongoProjectRepository', () => {
   let repository: MongoProjectRepository;
   let mockDb: Db;
-  let mockCollection: Collection;
+  // biome-ignore lint/suspicious/noExplicitAny: mock
+  let mockCollection: any;
 
   beforeEach(() => {
     mockCollection = {
@@ -20,8 +21,9 @@ describe('MongoProjectRepository', () => {
       toArray: vi.fn(),
       countDocuments: vi.fn(),
       updateOne: vi.fn(),
+      replaceOne: vi.fn(),
       deleteOne: vi.fn(),
-    } as unknown as Collection;
+    };
 
     mockDb = {
       collection: vi.fn().mockReturnValue(mockCollection),
@@ -101,10 +103,7 @@ describe('MongoProjectRepository', () => {
   describe('update', () => {
     it('should update project', async () => {
       await repository.update(project);
-      expect(mockCollection.updateOne).toHaveBeenCalledWith(
-        { _id: 'proj-1' },
-        { $set: { name: 'Project' } },
-      );
+      expect(mockCollection.replaceOne).toHaveBeenCalledWith({ _id: 'proj-1' }, projectDoc);
     });
   });
 

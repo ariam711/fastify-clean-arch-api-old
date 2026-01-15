@@ -1,6 +1,14 @@
+import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      '@app': path.resolve(__dirname, './src/application'),
+      '@domain': path.resolve(__dirname, './src/domain'),
+      '@infra': path.resolve(__dirname, './src/infrastructure'),
+    },
+  },
   test: {
     globals: true,
     environment: 'node',

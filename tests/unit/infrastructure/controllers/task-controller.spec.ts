@@ -1,11 +1,12 @@
+import type { CreateTaskDTO, TaskListFiltersDTO, UpdateTaskDTO } from '@app/dtos/task-dtos.js';
+import type { CreateTaskUseCase } from '@app/use-cases/task/create-task.js';
+import type { DeleteTaskUseCase } from '@app/use-cases/task/delete-task.js';
+import type { GetTaskUseCase } from '@app/use-cases/task/get-task.js';
+import type { ListTasksUseCase } from '@app/use-cases/task/list-tasks.js';
+import type { UpdateTaskUseCase } from '@app/use-cases/task/update-task.js';
+import { TaskController } from '@infra/http/controllers/task-controller.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { describe, expect, it, vi } from 'vitest';
-import type { CreateTaskUseCase } from '../../../../src/application/use-cases/task/create-task.js';
-import type { DeleteTaskUseCase } from '../../../../src/application/use-cases/task/delete-task.js';
-import type { GetTaskUseCase } from '../../../../src/application/use-cases/task/get-task.js';
-import type { ListTasksUseCase } from '../../../../src/application/use-cases/task/list-tasks.js';
-import type { UpdateTaskUseCase } from '../../../../src/application/use-cases/task/update-task.js';
-import { TaskController } from '../../../../src/infrastructure/http/controllers/task-controller.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 describe('TaskController', () => {
   const mockUseCases = {
@@ -39,10 +40,16 @@ describe('TaskController', () => {
     createdAt: new Date(),
   };
 
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   describe('create', () => {
     it('should create task and return 201', async () => {
       vi.mocked(mockUseCases.createTask.execute).mockResolvedValue(taskDto);
-      const req = { body: { title: 'Task', projectId: 'p1' } } as FastifyRequest<{ Body: any }>;
+      const req = {
+        body: { title: 'Task', projectId: 'p1' },
+      } as unknown as FastifyRequest<{ Body: CreateTaskDTO }>;
 
       await controller.create(req, mockReply);
 
@@ -58,35 +65,49 @@ describe('TaskController', () => {
 
   describe('list', () => {
     it('should list tasks with defaults', async () => {
-      vi.mocked(mockUseCases.listTasks.execute).mockResolvedValue({ items: [taskDto], total: 1 });
-      const req = { query: {} } as FastifyRequest<{ Querystring: any }>;
+      vi.mocked(mockUseCases.listTasks.execute).mockResolvedValue({
+        items: [taskDto],
+        total: 1,
+        limit: 20,
+        offset: 0,
+      });
+      const req = { query: {} } as unknown as FastifyRequest<{
+        Querystring: { limit?: number; offset?: number };
+      }>;
 
       const result = await controller.list(req);
 
-      expect(mockUseCases.listTasks.execute).toHaveBeenCalledWith(
-        { limit: 20, offset: 0 },
-        { projectId: undefined, labelId: undefined, status: undefined },
-      );
+      expect(mockUseCases.listTasks.execute).toHaveBeenCalledWith({
+        limit: 20,
+        offset: 0,
+        projectId: undefined,
+        labelId: undefined,
+        status: undefined,
+      });
       expect(result.items[0].createdAt).toEqual(expect.any(String));
     });
-    
+
     it('should pass filters', async () => {
-        vi.mocked(mockUseCases.listTasks.execute).mockResolvedValue({ items: [], total: 0 });
-        const req = { query: { projectId: 'p1' } } as FastifyRequest<{ Querystring: any }>;
+      vi.mocked(mockUseCases.listTasks.execute).mockResolvedValue({
+        items: [],
+        total: 0,
+        limit: 20,
+        offset: 0,
+      });
+      const req = {
+        query: { projectId: 'p1' },
+      } as unknown as FastifyRequest<{ Querystring: TaskListFiltersDTO }>;
 
-        await controller.list(req);
+      await controller.list(req);
 
-        expect(mockUseCases.listTasks.execute).toHaveBeenCalledWith(
-            expect.any(Object),
-            expect.objectContaining({ projectId: 'p1' })
-        );
+      expect(mockUseCases.listTasks.execute).toHaveBeenCalledWith(expect.objectContaining({ projectId: 'p1' }));
     });
   });
 
   describe('get', () => {
     it('should get task', async () => {
       vi.mocked(mockUseCases.getTask.execute).mockResolvedValue(taskDto);
-      const req = { params: { id: '1' } } as FastifyRequest<{ Params: any }>;
+      const req = { params: { id: '1' } } as unknown as FastifyRequest<{ Params: { id: string } }>;
 
       const result = await controller.get(req);
 
@@ -98,7 +119,10 @@ describe('TaskController', () => {
   describe('update', () => {
     it('should update task', async () => {
       vi.mocked(mockUseCases.updateTask.execute).mockResolvedValue(taskDto);
-      const req = { params: { id: '1' }, body: { title: 'Updated' } } as FastifyRequest<{ Params: any; Body: any }>;
+      const req = {
+        params: { id: '1' },
+        body: { title: 'Updated' },
+      } as unknown as FastifyRequest<{ Params: { id: string }; Body: UpdateTaskDTO }>;
 
       const result = await controller.update(req);
 
@@ -110,7 +134,7 @@ describe('TaskController', () => {
   describe('delete', () => {
     it('should delete task and return 204', async () => {
       vi.mocked(mockUseCases.deleteTask.execute).mockResolvedValue(undefined);
-      const req = { params: { id: '1' } } as FastifyRequest<{ Params: any }>;
+      const req = { params: { id: '1' } } as unknown as FastifyRequest<{ Params: { id: string } }>;
 
       await controller.delete(req, mockReply);
 

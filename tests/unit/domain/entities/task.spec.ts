@@ -1,7 +1,7 @@
+import { Task } from '@domain/entities/task.js';
+import { ValidationError } from '@domain/errors/validation-error.js';
+import { UniqueEntityId } from '@domain/value-objects/unique-entity-id.js';
 import { describe, expect, it } from 'vitest';
-import { Task } from '../../../../src/domain/entities/task.js';
-import { ValidationError } from '../../../../src/domain/errors/validation-error.js';
-import { UniqueEntityId } from '../../../../src/domain/value-objects/unique-entity-id.js';
 
 describe('Task Entity', () => {
   const projectId = new UniqueEntityId();
@@ -92,7 +92,7 @@ describe('Task Entity', () => {
 
     task.description = 'New Desc';
     expect(task.description).toBe('New Desc');
-    
+
     task.description = null;
     expect(task.description).toBeNull();
   });
@@ -141,7 +141,7 @@ describe('Task Entity', () => {
     task.removeLabel(label1);
     expect(task.labelIds).toHaveLength(1);
     expect(task.labelIds[0].equals(label2)).toBe(true);
-    
+
     task.updateLabels([label1, label2]);
     expect(task.labelIds).toHaveLength(2);
   });

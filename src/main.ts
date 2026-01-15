@@ -1,16 +1,16 @@
 import 'dotenv/config';
+import { config } from '@infra/config/index.js';
+import { container } from '@infra/di/container.js';
+import type { LabelController } from '@infra/http/controllers/label-controller.js';
+import type { ProjectController } from '@infra/http/controllers/project-controller.js';
+import type { TaskController } from '@infra/http/controllers/task-controller.js';
+import { createLabelRoutes } from '@infra/http/routes/label-routes.js';
+import { createProjectRoutes } from '@infra/http/routes/project-routes.js';
+import { createTaskRoutes } from '@infra/http/routes/task-routes.js';
+import { buildApp } from '@infra/http/server.js';
+import { logger } from '@infra/logger/index.js';
+import type { MongoDatabase } from '@infra/persistence/mongodb/mongo-database.js';
 import { asValue } from 'awilix';
-import { config } from './infrastructure/config/index.js';
-import { container } from './infrastructure/di/container.js';
-import type { LabelController } from './infrastructure/http/controllers/label-controller.js';
-import type { ProjectController } from './infrastructure/http/controllers/project-controller.js';
-import type { TaskController } from './infrastructure/http/controllers/task-controller.js';
-import { createLabelRoutes } from './infrastructure/http/routes/label-routes.js';
-import { createProjectRoutes } from './infrastructure/http/routes/project-routes.js';
-import { createTaskRoutes } from './infrastructure/http/routes/task-routes.js';
-import { buildApp } from './infrastructure/http/server.js';
-import { logger } from './infrastructure/logger/index.js';
-import type { MongoDatabase } from './infrastructure/persistence/mongodb/mongo-database.js';
 
 async function main() {
   try {

@@ -1,10 +1,16 @@
-import type { TaskStatus } from '../../domain/entities/task.js';
+import type { TaskStatus } from '@domain/entities/task.js';
 
 export interface CreateTaskDTO {
   title: string;
   description?: string | null;
   projectId: string;
   labelIds?: string[];
+}
+
+export interface TaskListFiltersDTO {
+  projectId?: string;
+  labelId?: string;
+  status?: TaskStatus;
 }
 
 export interface UpdateTaskDTO {
