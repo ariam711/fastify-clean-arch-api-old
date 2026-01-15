@@ -53,6 +53,9 @@ We encourage using [Conventional Commits](https://www.conventionalcommits.org/).
 4.  The CI pipeline will automatically run checks.
 5.  Wait for review and address any feedback.
 
-## Architecture
+## Architecture & Implementation
 
-Please read [ARCHITECTURE.md](./docs/ARCHITECTURE.md) to understand the project structure and principles before making significant changes.
+Please read the following documents to understand the project structure and how to add new features:
+
+-   [Architecture Overview](./docs/ARCHITECTURE.md): High-level design and principles.
+-   [Implementation Guide](./docs/IMPLEMENTATION_GUIDE.md): Step-by-step guide for adding new functionality.
