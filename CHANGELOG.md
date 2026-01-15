@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.4.0] - 2026-01-16
+
+### Fixed
+- **Integration Tests**: Fixed `api.spec.ts` to use valid UUIDs, resolving validation errors and ensuring all 6 integration scenarios pass.
+- **Unit Tests**: Updated `error-handler.spec.ts` to correctly match Fastify/TypeBox validation error structure.
+
+### Changed
+- **Documentation**: Comprehensively enhanced all test descriptions across `tests/` to follow `[Component] should [behavior] when [condition]` pattern.
+- **Documentation**: Added detailed JSDoc comments to all test suites explaining purpose and scope.
+- **Quality**: Verified 100% test pass rate (20 files, 115 tests) with improved test readability.
+
 ## [1.3.0] - 2026-01-15
 
 ### Added
