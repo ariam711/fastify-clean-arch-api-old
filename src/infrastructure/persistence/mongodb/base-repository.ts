@@ -5,8 +5,7 @@ import type { PaginatedResult, PaginationParams } from '../../../domain/reposito
 /**
  * Interface for a Mapper that converts between Domain Entity and Persistence Document.
  */
-// biome-ignore lint/suspicious/noExplicitAny: Generic base repository needs flexible types
-export interface Mapper<TEntity extends Entity<any>, TDocument> {
+export interface Mapper<TEntity extends Entity<unknown>, TDocument> {
   toDomain(raw: TDocument): TEntity;
   toPersistence(entity: TEntity): TDocument;
 }
@@ -15,8 +14,7 @@ export interface Mapper<TEntity extends Entity<any>, TDocument> {
  * Base Repository implementation for MongoDB.
  * Implements common CRUD operations to adhere to DRY principle.
  */
-// biome-ignore lint/suspicious/noExplicitAny: Generic base repository needs flexible types
-export abstract class MongoBaseRepository<TEntity extends Entity<any>, TDocument extends { _id: string }> {
+export abstract class MongoBaseRepository<TEntity extends Entity<unknown>, TDocument extends { _id: string }> {
   protected constructor(
     protected readonly db: Db,
     protected readonly collectionName: string,
@@ -47,8 +45,7 @@ export abstract class MongoBaseRepository<TEntity extends Entity<any>, TDocument
   async findById(id: string): Promise<TEntity | null> {
     const doc = await this.collection.findOne({ _id: id } as Filter<TDocument>);
     if (!doc) return null;
-    // biome-ignore lint/suspicious/noExplicitAny: MongoDB driver types mismatch
-    return this.mapper.toDomain(doc as any);
+    return this.mapper.toDomain(doc);
   }
 
   /**
@@ -87,8 +84,7 @@ export abstract class MongoBaseRepository<TEntity extends Entity<any>, TDocument
     const total = await this.collection.countDocuments(query);
     const docs = await this.collection.find(query).skip(pagination.offset).limit(pagination.limit).toArray();
 
-    // biome-ignore lint/suspicious/noExplicitAny: MongoDB driver types mismatch
-    const items = docs.map((doc) => this.mapper.toDomain(doc as any));
+    const items = docs.map((doc) => this.mapper.toDomain(doc));
 
     return { items, total };
   }

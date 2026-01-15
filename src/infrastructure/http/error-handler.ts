@@ -10,8 +10,7 @@ interface ErrorMapping {
 }
 
 // Define a type for Error Constructors
-// biome-ignore lint/suspicious/noExplicitAny: Error constructor signature requires any
-type ErrorConstructor = new (...args: any[]) => Error;
+type ErrorConstructor = new (...args: unknown[]) => Error;
 
 const errorMappings = new Map<ErrorConstructor, ErrorMapping>([
   [NotFoundError, { statusCode: 404, error: 'Not Found' }],
