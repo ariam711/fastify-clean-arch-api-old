@@ -1,10 +1,6 @@
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import type { FastifyInstance } from 'fastify';
-import type { CreateProjectUseCase } from '../../../application/use-cases/project/create-project.js';
-import type { DeleteProjectUseCase } from '../../../application/use-cases/project/delete-project.js';
-import type { GetProjectUseCase } from '../../../application/use-cases/project/get-project.js';
-import type { ListProjectsUseCase } from '../../../application/use-cases/project/list-projects.js';
-import type { UpdateProjectUseCase } from '../../../application/use-cases/project/update-project.js';
+import type { ProjectController } from '../controllers/project-controller.js';
 import { BadRequestSchema, ConflictSchema, NotFoundSchema, PaginationQuerySchema } from '../schemas/common-schemas.js';
 import {
   CreateProjectBodySchema,
@@ -13,15 +9,7 @@ import {
   UpdateProjectBodySchema,
 } from '../schemas/project-schemas.js';
 
-export interface ProjectDependencies {
-  createProject: CreateProjectUseCase;
-  listProjects: ListProjectsUseCase;
-  getProject: GetProjectUseCase;
-  updateProject: UpdateProjectUseCase;
-  deleteProject: DeleteProjectUseCase;
-}
-
-export const createProjectRoutes = (deps: ProjectDependencies) => async (fastify: FastifyInstance) => {
+export const createProjectRoutes = (controller: ProjectController) => async (fastify: FastifyInstance) => {
   const app = fastify.withTypeProvider<TypeBoxTypeProvider>();
 
   app.post(
@@ -38,10 +26,7 @@ export const createProjectRoutes = (deps: ProjectDependencies) => async (fastify
         },
       },
     },
-    async (request, reply) => {
-      const project = await deps.createProject.execute(request.body);
-      reply.status(201).send({ ...project, createdAt: project.createdAt.toISOString() });
-    },
+    controller.create.bind(controller),
   );
 
   app.get(
@@ -62,14 +47,7 @@ export const createProjectRoutes = (deps: ProjectDependencies) => async (fastify
         },
       },
     },
-    async (request) => {
-      const { limit, offset } = request.query;
-      const result = await deps.listProjects.execute({ limit: limit ?? 20, offset: offset ?? 0 });
-      return {
-        ...result,
-        items: result.items.map((item) => ({ ...item, createdAt: item.createdAt.toISOString() })),
-      };
-    },
+    controller.list.bind(controller),
   );
 
   app.get(
@@ -85,11 +63,7 @@ export const createProjectRoutes = (deps: ProjectDependencies) => async (fastify
         },
       },
     },
-    async (request) => {
-      const { id } = request.params;
-      const project = await deps.getProject.execute(id);
-      return { ...project, createdAt: project.createdAt.toISOString() };
-    },
+    controller.get.bind(controller),
   );
 
   app.put(
@@ -106,11 +80,7 @@ export const createProjectRoutes = (deps: ProjectDependencies) => async (fastify
         },
       },
     },
-    async (request) => {
-      const { id } = request.params;
-      const project = await deps.updateProject.execute(id, request.body);
-      return { ...project, createdAt: project.createdAt.toISOString() };
-    },
+    controller.update.bind(controller),
   );
 
   app.delete(
@@ -126,10 +96,6 @@ export const createProjectRoutes = (deps: ProjectDependencies) => async (fastify
         },
       },
     },
-    async (request, reply) => {
-      const { id } = request.params;
-      await deps.deleteProject.execute(id);
-      reply.status(204).send(null);
-    },
+    controller.delete.bind(controller),
   );
 };

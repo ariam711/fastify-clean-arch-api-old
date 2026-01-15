@@ -2,16 +2,17 @@ import type { Db, Filter } from 'mongodb';
 import { Task } from '../../../../domain/entities/task.js';
 import type { TaskFilters, TaskRepository } from '../../../../domain/repositories/task-repository.js';
 import type { PaginatedResult, PaginationParams } from '../../../../domain/repositories/types.js';
+import { TaskMapper } from '../../mappers/task-mapper.js';
 
 export class MongoTaskRepository implements TaskRepository {
   constructor(private readonly db: Db) {}
 
   private get collection() {
-    return this.db.collection<Task>('tasks');
+    return this.db.collection('tasks');
   }
 
   async create(task: Task): Promise<void> {
-    const doc = { ...task, _id: task.id };
+    const doc = TaskMapper.toPersistence(task);
     // biome-ignore lint/suspicious/noExplicitAny: mongo driver type mismatch
     await this.collection.insertOne(doc as any);
   }
@@ -20,20 +21,11 @@ export class MongoTaskRepository implements TaskRepository {
     // biome-ignore lint/suspicious/noExplicitAny: mongo driver type mismatch
     const doc = await this.collection.findOne({ _id: id } as any);
     if (!doc) return null;
-    const { _id, ...rest } = doc;
-    return new Task(
-      id,
-      rest.title,
-      rest.description,
-      rest.status,
-      rest.projectId,
-      rest.labelIds,
-      new Date(rest.createdAt),
-    );
+    return TaskMapper.toDomain(doc);
   }
 
   async findAll(pagination: PaginationParams, filters?: TaskFilters): Promise<PaginatedResult<Task>> {
-    const query: Filter<Task> = {};
+    const query: Filter<any> = {};
     if (filters?.projectId) Object.assign(query, { projectId: filters.projectId });
     if (filters?.status) Object.assign(query, { status: filters.status });
     if (filters?.labelId) {
@@ -43,33 +35,20 @@ export class MongoTaskRepository implements TaskRepository {
     const total = await this.collection.countDocuments(query);
     const docs = await this.collection.find(query).skip(pagination.offset).limit(pagination.limit).toArray();
 
-    const items = docs.map((doc) => {
-      const { _id, ...rest } = doc;
-      return new Task(
-        _id as unknown as string,
-        rest.title,
-        rest.description,
-        rest.status,
-        rest.projectId,
-        rest.labelIds,
-        new Date(rest.createdAt),
-      );
-    });
+    const items = docs.map((doc) => TaskMapper.toDomain(doc));
 
     return { items, total };
   }
 
   async update(task: Task): Promise<void> {
+    const doc = TaskMapper.toPersistence(task);
+    const { _id, ...updateData } = doc;
+    
     await this.collection.updateOne(
       // biome-ignore lint/suspicious/noExplicitAny: mongo driver type mismatch
-      { _id: task.id } as any,
+      { _id: _id } as any,
       {
-        $set: {
-          title: task.title,
-          description: task.description,
-          status: task.status,
-          labelIds: task.labelIds,
-        },
+        $set: updateData,
       },
     );
   }

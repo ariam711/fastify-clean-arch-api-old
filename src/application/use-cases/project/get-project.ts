@@ -10,6 +10,11 @@ export class GetProjectUseCase {
     if (!project) {
       throw new NotFoundError('Project', id);
     }
-    return project;
+    return {
+      id: project.id.toString(),
+      name: project.name,
+      slug: project.slug.value,
+      createdAt: project.createdAt,
+    };
   }
 }

@@ -1,6 +1,7 @@
 import { NotFoundError } from '../../../domain/errors/not-found-error.js';
 import type { LabelRepository } from '../../../domain/repositories/label-repository.js';
 import type { TaskRepository } from '../../../domain/repositories/task-repository.js';
+import { UniqueEntityId } from '../../../domain/value-objects/unique-entity-id.js';
 import type { TaskOutputDTO, UpdateTaskDTO } from '../../dtos/task-dtos.js';
 
 export class UpdateTaskUseCase {
@@ -31,10 +32,19 @@ export class UpdateTaskUseCase {
           throw new NotFoundError('Label', labelId);
         }
       }
-      task.labelIds = input.labelIds;
+      task.updateLabels(input.labelIds.map((lid) => new UniqueEntityId(lid)));
     }
 
     await this.taskRepo.update(task);
-    return task;
+    
+    return {
+      id: task.id.toString(),
+      title: task.title,
+      description: task.description,
+      status: task.status,
+      projectId: task.projectId.toString(),
+      labelIds: task.labelIds.map((lid) => lid.toString()),
+      createdAt: task.createdAt,
+    };
   }
 }

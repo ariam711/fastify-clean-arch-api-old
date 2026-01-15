@@ -4,41 +4,29 @@ import { DomainError } from '../../domain/errors/domain-error.js';
 import { NotFoundError } from '../../domain/errors/not-found-error.js';
 import { ValidationError } from '../../domain/errors/validation-error.js';
 
+interface ErrorMapping {
+  statusCode: number;
+  error: string;
+}
+
+// biome-ignore lint/suspicious/noExplicitAny: error classes
+const errorMappings = new Map<any, ErrorMapping>([
+  [NotFoundError, { statusCode: 404, error: 'Not Found' }],
+  [ConflictError, { statusCode: 409, error: 'Conflict' }],
+  [ValidationError, { statusCode: 400, error: 'Bad Request' }],
+  [DomainError, { statusCode: 400, error: 'Bad Request' }],
+]);
+
 export const errorHandler = (error: FastifyError, request: FastifyRequest, reply: FastifyReply) => {
-  if (error instanceof NotFoundError) {
-    reply.status(404).send({
-      statusCode: 404,
-      error: 'Not Found',
-      message: error.message,
-    });
-    return;
-  }
-
-  if (error instanceof ConflictError) {
-    reply.status(409).send({
-      statusCode: 409,
-      error: 'Conflict',
-      message: error.message,
-    });
-    return;
-  }
-
-  if (error instanceof ValidationError) {
-    reply.status(400).send({
-      statusCode: 400,
-      error: 'Bad Request',
-      message: error.message,
-    });
-    return;
-  }
-
-  if (error instanceof DomainError) {
-    reply.status(400).send({
-      statusCode: 400,
-      error: 'Bad Request',
-      message: error.message,
-    });
-    return;
+  for (const [ErrorClass, mapping] of errorMappings) {
+    if (error instanceof ErrorClass) {
+      reply.status(mapping.statusCode).send({
+        statusCode: mapping.statusCode,
+        error: mapping.error,
+        message: error.message,
+      });
+      return;
+    }
   }
 
   // Fastify validation errors (TypeBox)

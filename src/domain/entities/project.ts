@@ -1,13 +1,38 @@
+import { Entity } from '../core/entity.js';
 import { ValidationError } from '../errors/validation-error.js';
+import { Slug } from '../value-objects/slug.js';
+import { UniqueEntityId } from '../value-objects/unique-entity-id.js';
 
-export class Project {
-  constructor(
-    public readonly id: string,
-    public name: string,
-    public readonly slug: string,
-    public readonly createdAt: Date,
-  ) {
-    if (!name) throw new ValidationError('Project name is required');
-    if (!slug) throw new ValidationError('Project slug is required');
+export interface ProjectProps {
+  name: string;
+  slug: Slug;
+  createdAt: Date;
+}
+
+export class Project extends Entity<ProjectProps> {
+  get name(): string {
+    return this.props.name;
+  }
+  set name(value: string) {
+    if (!value) throw new ValidationError('Project name is required');
+    this.props.name = value;
+  }
+
+  get slug(): Slug {
+    return this.props.slug;
+  }
+
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+
+  private constructor(props: ProjectProps, id?: UniqueEntityId) {
+    super(props, id);
+  }
+
+  public static create(props: ProjectProps, id?: UniqueEntityId): Project {
+    if (!props.name) throw new ValidationError('Project name is required');
+    if (!props.slug) throw new ValidationError('Project slug is required');
+    return new Project(props, id);
   }
 }

@@ -1,3 +1,4 @@
+import { MongoMemoryServer } from 'mongodb-memory-server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CreateLabelUseCase } from '../../src/application/use-cases/label/create-label.js';
 import { DeleteLabelUseCase } from '../../src/application/use-cases/label/delete-label.js';
@@ -14,6 +15,9 @@ import { DeleteTaskUseCase } from '../../src/application/use-cases/task/delete-t
 import { GetTaskUseCase } from '../../src/application/use-cases/task/get-task.js';
 import { ListTasksUseCase } from '../../src/application/use-cases/task/list-tasks.js';
 import { UpdateTaskUseCase } from '../../src/application/use-cases/task/update-task.js';
+import { LabelController } from '../../src/infrastructure/http/controllers/label-controller.js';
+import { ProjectController } from '../../src/infrastructure/http/controllers/project-controller.js';
+import { TaskController } from '../../src/infrastructure/http/controllers/task-controller.js';
 import { createLabelRoutes } from '../../src/infrastructure/http/routes/label-routes.js';
 import { createProjectRoutes } from '../../src/infrastructure/http/routes/project-routes.js';
 import { createTaskRoutes } from '../../src/infrastructure/http/routes/task-routes.js';
@@ -26,14 +30,15 @@ import { MongoTaskRepository } from '../../src/infrastructure/persistence/mongod
 describe('Integration Tests', () => {
   let app: any;
   let dbWrapper: MongoDatabase;
+  let mongod: MongoMemoryServer;
 
   beforeAll(async () => {
-    // Force in-memory by ensuring no MONGO_URI and not production
-    process.env.NODE_ENV = 'test';
-    delete process.env.MONGO_URI;
+    // Start MMS
+    mongod = await MongoMemoryServer.create();
+    const uri = mongod.getUri();
 
     dbWrapper = new MongoDatabase();
-    const db = await dbWrapper.connect();
+    const db = await dbWrapper.connect(uri);
 
     const projectRepo = new MongoProjectRepository(db);
     const labelRepo = new MongoLabelRepository(db);
@@ -63,16 +68,41 @@ describe('Integration Tests', () => {
       deleteTask: new DeleteTaskUseCase(taskRepo),
     };
 
+    const projectController = new ProjectController(
+      projectUseCases.createProject,
+      projectUseCases.listProjects,
+      projectUseCases.getProject,
+      projectUseCases.updateProject,
+      projectUseCases.deleteProject,
+    );
+
+    const labelController = new LabelController(
+      labelUseCases.createLabel,
+      labelUseCases.listLabels,
+      labelUseCases.getLabel,
+      labelUseCases.updateLabel,
+      labelUseCases.deleteLabel,
+    );
+
+    const taskController = new TaskController(
+      taskUseCases.createTask,
+      taskUseCases.listTasks,
+      taskUseCases.getTask,
+      taskUseCases.updateTask,
+      taskUseCases.deleteTask,
+    );
+
     app = await buildApp(async (fastify) => {
-      fastify.register(createProjectRoutes(projectUseCases), { prefix: '/projects' });
-      fastify.register(createLabelRoutes(labelUseCases), { prefix: '/labels' });
-      fastify.register(createTaskRoutes(taskUseCases), { prefix: '/tasks' });
+      fastify.register(createProjectRoutes(projectController), { prefix: '/projects' });
+      fastify.register(createLabelRoutes(labelController), { prefix: '/labels' });
+      fastify.register(createTaskRoutes(taskController), { prefix: '/tasks' });
     }, {});
   });
 
   afterAll(async () => {
     await app.close();
     await dbWrapper.disconnect();
+    await mongod.stop();
   });
 
   it('should handle the full lifecycle', async () => {
@@ -132,17 +162,17 @@ describe('Integration Tests', () => {
 
     // 6. Filter by Status
     const filterRes = await app.inject({
-        method: 'GET',
-        url: '/tasks',
-        query: { status: 'completed' }
+      method: 'GET',
+      url: '/tasks',
+      query: { status: 'completed' },
     });
     expect(filterRes.json().items).toHaveLength(1);
 
     // 7. Validation Error
     const invalidRes = await app.inject({
-        method: 'POST',
-        url: '/projects',
-        payload: { name: '' } // Missing slug
+      method: 'POST',
+      url: '/projects',
+      payload: { name: '' }, // Missing slug
     });
     expect(invalidRes.statusCode).toBe(400);
   });

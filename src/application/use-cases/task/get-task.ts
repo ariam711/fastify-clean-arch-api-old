@@ -10,6 +10,14 @@ export class GetTaskUseCase {
     if (!task) {
       throw new NotFoundError('Task', id);
     }
-    return task;
+    return {
+      id: task.id.toString(),
+      title: task.title,
+      description: task.description,
+      status: task.status,
+      projectId: task.projectId.toString(),
+      labelIds: task.labelIds.map((lid) => lid.toString()),
+      createdAt: task.createdAt,
+    };
   }
 }

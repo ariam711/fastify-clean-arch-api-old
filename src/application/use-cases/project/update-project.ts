@@ -12,10 +12,15 @@ export class UpdateProjectUseCase {
     }
 
     if (input.name) project.name = input.name;
-    // Slug is readonly in this simple implementation or we need to check uniqueness again.
-    // Assuming slug is immutable for simplicity unless requested otherwise.
+    // Slug is immutable
 
     await this.projectRepo.update(project);
-    return project;
+    
+    return {
+      id: project.id.toString(),
+      name: project.name,
+      slug: project.slug.value,
+      createdAt: project.createdAt,
+    };
   }
 }

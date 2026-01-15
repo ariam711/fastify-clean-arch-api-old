@@ -1,9 +1,9 @@
-import { randomUUID } from 'node:crypto';
 import { Task } from '../../../domain/entities/task.js';
 import { NotFoundError } from '../../../domain/errors/not-found-error.js';
 import type { LabelRepository } from '../../../domain/repositories/label-repository.js';
 import type { ProjectRepository } from '../../../domain/repositories/project-repository.js';
 import type { TaskRepository } from '../../../domain/repositories/task-repository.js';
+import { UniqueEntityId } from '../../../domain/value-objects/unique-entity-id.js';
 import type { CreateTaskDTO, TaskOutputDTO } from '../../dtos/task-dtos.js';
 
 export class CreateTaskUseCase {
@@ -28,17 +28,25 @@ export class CreateTaskUseCase {
       }
     }
 
-    const task = new Task(
-      randomUUID(),
-      input.title,
-      input.description ?? null,
-      'pending',
-      input.projectId,
-      input.labelIds ?? [],
-      new Date(),
-    );
+    const task = Task.create({
+      title: input.title,
+      description: input.description ?? null,
+      status: 'pending',
+      projectId: new UniqueEntityId(input.projectId),
+      labelIds: input.labelIds ? input.labelIds.map((id) => new UniqueEntityId(id)) : [],
+      createdAt: new Date(),
+    });
 
     await this.taskRepo.create(task);
-    return task;
+
+    return {
+      id: task.id.toString(),
+      title: task.title,
+      description: task.description,
+      status: task.status,
+      projectId: task.projectId.toString(),
+      labelIds: task.labelIds.map((id) => id.toString()),
+      createdAt: task.createdAt,
+    };
   }
 }

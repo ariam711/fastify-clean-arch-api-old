@@ -10,6 +10,11 @@ export class GetLabelUseCase {
     if (!label) {
       throw new NotFoundError('Label', id);
     }
-    return label;
+    return {
+      id: label.id.toString(),
+      name: label.name,
+      color: label.color,
+      createdAt: label.createdAt,
+    };
   }
 }

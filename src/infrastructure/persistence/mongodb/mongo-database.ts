@@ -1,28 +1,19 @@
 import { type Db, MongoClient } from 'mongodb';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { config } from '../../config/index.js';
+import { logger } from '../../logger/index.js';
 
 export class MongoDatabase {
   private client: MongoClient | null = null;
   private db: Db | null = null;
-  private mongod: MongoMemoryServer | null = null;
 
-  async connect(): Promise<Db> {
-    let uri = process.env.MONGO_URI;
-
-    if (!uri && process.env.NODE_ENV !== 'production') {
-      console.log('Starting MongoDB In-Memory Server...');
-      this.mongod = await MongoMemoryServer.create();
-      uri = this.mongod.getUri();
-      console.log(`MongoDB In-Memory Server started at ${uri}`);
-    }
-
-    if (!uri) {
-      throw new Error('MONGO_URI is not defined and not in dev/test mode');
-    }
+  async connect(uriOverride?: string): Promise<Db> {
+    const uri = uriOverride || config.db.mongo.uri;
 
     this.client = new MongoClient(uri);
     await this.client.connect();
-    this.db = this.client.db(process.env.MONGO_DB_NAME || 'clean-arch-api');
+    this.db = this.client.db(config.db.mongo.name);
+
+    logger.info(`Connected to MongoDB at ${uri}`);
 
     // Create indexes
     await this.createIndexes();
@@ -31,8 +22,10 @@ export class MongoDatabase {
   }
 
   async disconnect() {
-    if (this.client) await this.client.close();
-    if (this.mongod) await this.mongod.stop();
+    if (this.client) {
+      await this.client.close();
+      logger.info('Disconnected from MongoDB');
+    }
   }
 
   getDb(): Db {

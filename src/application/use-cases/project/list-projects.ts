@@ -6,6 +6,15 @@ export class ListProjectsUseCase {
   constructor(private readonly projectRepo: ProjectRepository) {}
 
   async execute(pagination: PaginationParams): Promise<PaginatedResult<ProjectOutputDTO>> {
-    return this.projectRepo.findAll(pagination);
+    const result = await this.projectRepo.findAll(pagination);
+    return {
+      total: result.total,
+      items: result.items.map((project) => ({
+        id: project.id.toString(),
+        name: project.name,
+        slug: project.slug.value,
+        createdAt: project.createdAt,
+      })),
+    };
   }
 }

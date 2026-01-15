@@ -6,6 +6,15 @@ export class ListLabelsUseCase {
   constructor(private readonly labelRepo: LabelRepository) {}
 
   async execute(pagination: PaginationParams): Promise<PaginatedResult<LabelOutputDTO>> {
-    return this.labelRepo.findAll(pagination);
+    const result = await this.labelRepo.findAll(pagination);
+    return {
+      total: result.total,
+      items: result.items.map((label) => ({
+        id: label.id.toString(),
+        name: label.name,
+        color: label.color,
+        createdAt: label.createdAt,
+      })),
+    };
   }
 }

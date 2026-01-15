@@ -15,6 +15,12 @@ export class UpdateLabelUseCase {
     if (input.color) label.color = input.color;
 
     await this.labelRepo.update(label);
-    return label;
+    
+    return {
+      id: label.id.toString(),
+      name: label.name,
+      color: label.color,
+      createdAt: label.createdAt,
+    };
   }
 }
