@@ -24,20 +24,33 @@ import { MongoLabelRepository } from '../persistence/mongodb/repositories/mongo-
 import { MongoProjectRepository } from '../persistence/mongodb/repositories/mongo-project-repository.js';
 import { MongoTaskRepository } from '../persistence/mongodb/repositories/mongo-task-repository.js';
 
+/**
+ * The Dependency Injection Container.
+ *
+ * Uses `awilix` to manage the application's dependencies.
+ * - Registers configuration and logger as values.
+ * - Registers the Database Wrapper as a singleton.
+ * - Registers Repositories as singletons.
+ * - Registers Use Cases as singletons.
+ * - Registers Controllers as singletons.
+ */
 const container = createContainer();
 
+// 1. Core Infrastructure (Config, Logger, DB)
 container.register({
   logger: asValue(logger),
   config: asValue(config),
   dbWrapper: asClass(MongoDatabase).singleton(),
 });
 
+// 2. Repositories
 container.register({
   taskRepo: asClass(MongoTaskRepository).singleton(),
   projectRepo: asClass(MongoProjectRepository).singleton(),
   labelRepo: asClass(MongoLabelRepository).singleton(),
 });
 
+// 3. Use Cases
 container.register({
   createTask: asClass(CreateTaskUseCase).singleton(),
   deleteTask: asClass(DeleteTaskUseCase).singleton(),
@@ -58,6 +71,7 @@ container.register({
   updateLabel: asClass(UpdateLabelUseCase).singleton(),
 });
 
+// 4. Controllers
 container.register({
   taskController: asClass(TaskController).singleton(),
   projectController: asClass(ProjectController).singleton(),

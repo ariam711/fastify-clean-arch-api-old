@@ -29,6 +29,9 @@ export abstract class MongoBaseRepository<TEntity extends Entity<any>, TDocument
 
   /**
    * Persists a new entity.
+   *
+   * @param entity - The entity to create.
+   * @returns Promise that resolves when the operation is complete.
    */
   async create(entity: TEntity): Promise<void> {
     const doc = this.mapper.toPersistence(entity);
@@ -37,6 +40,9 @@ export abstract class MongoBaseRepository<TEntity extends Entity<any>, TDocument
 
   /**
    * Finds an entity by its unique ID.
+   *
+   * @param id - The unique identifier of the entity.
+   * @returns The entity if found, otherwise null.
    */
   async findById(id: string): Promise<TEntity | null> {
     const doc = await this.collection.findOne({ _id: id } as Filter<TDocument>);
@@ -47,6 +53,9 @@ export abstract class MongoBaseRepository<TEntity extends Entity<any>, TDocument
 
   /**
    * Updates an existing entity.
+   *
+   * @param entity - The entity with updated values.
+   * @returns Promise that resolves when the operation is complete.
    */
   async update(entity: TEntity): Promise<void> {
     const doc = this.mapper.toPersistence(entity);
@@ -55,6 +64,9 @@ export abstract class MongoBaseRepository<TEntity extends Entity<any>, TDocument
 
   /**
    * Deletes an entity by its unique ID.
+   *
+   * @param id - The unique identifier of the entity to delete.
+   * @returns Promise that resolves when the operation is complete.
    */
   async delete(id: string): Promise<void> {
     await this.collection.deleteOne({ _id: id } as Filter<TDocument>);
@@ -62,6 +74,11 @@ export abstract class MongoBaseRepository<TEntity extends Entity<any>, TDocument
 
   /**
    * Helper for pagination.
+   * Executes a find query with limit and offset.
+   *
+   * @param query - The MongoDB filter query.
+   * @param pagination - Pagination parameters (limit, offset).
+   * @returns A result object containing the list of items and total count.
    */
   protected async findPaginated(
     query: Filter<TDocument>,

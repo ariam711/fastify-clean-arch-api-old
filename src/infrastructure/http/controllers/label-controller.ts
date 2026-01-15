@@ -6,6 +6,10 @@ import type { ListLabelsUseCase } from '@app/use-cases/label/list-labels.js';
 import type { UpdateLabelUseCase } from '@app/use-cases/label/update-label.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
+/**
+ * Controller for handling Label-related HTTP requests.
+ * Delegates business logic to the appropriate Use Cases.
+ */
 export class LabelController {
   constructor(
     private readonly createLabel: CreateLabelUseCase,
@@ -15,11 +19,24 @@ export class LabelController {
     private readonly deleteLabel: DeleteLabelUseCase,
   ) {}
 
+  /**
+   * Creates a new label.
+   *
+   * @param request - The Fastify request containing the label data in the body.
+   * @param reply - The Fastify reply object.
+   * @returns The created label with a 201 status code.
+   */
   async create(request: FastifyRequest<{ Body: CreateLabelDTO }>, reply: FastifyReply) {
     const label = await this.createLabel.execute(request.body);
     reply.status(201).send({ ...label, createdAt: label.createdAt.toISOString() });
   }
 
+  /**
+   * Lists labels with pagination.
+   *
+   * @param request - The Fastify request containing query parameters for pagination.
+   * @returns A paginated list of labels.
+   */
   async list(
     request: FastifyRequest<{
       Querystring: {
@@ -36,18 +53,37 @@ export class LabelController {
     };
   }
 
+  /**
+   * Retrieves a single label by its ID.
+   *
+   * @param request - The Fastify request containing the label ID in the params.
+   * @returns The requested label.
+   */
   async get(request: FastifyRequest<{ Params: { id: string } }>) {
     const { id } = request.params;
     const label = await this.getLabel.execute(id);
     return { ...label, createdAt: label.createdAt.toISOString() };
   }
 
+  /**
+   * Updates an existing label.
+   *
+   * @param request - The Fastify request containing the label ID in params and update data in body.
+   * @returns The updated label.
+   */
   async update(request: FastifyRequest<{ Params: { id: string }; Body: UpdateLabelDTO }>) {
     const { id } = request.params;
     const label = await this.updateLabel.execute(id, request.body);
     return { ...label, createdAt: label.createdAt.toISOString() };
   }
 
+  /**
+   * Deletes a label by its ID.
+   *
+   * @param request - The Fastify request containing the label ID in the params.
+   * @param reply - The Fastify reply object.
+   * @returns A 204 No Content status.
+   */
   async delete(request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) {
     const { id } = request.params;
     await this.deleteLabel.execute(id);

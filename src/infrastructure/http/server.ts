@@ -4,6 +4,18 @@ import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import { errorHandler } from './error-handler.js';
 
+/**
+ * Builds the Fastify application instance.
+ *
+ * Configures:
+ * - Swagger/OpenAPI documentation
+ * - Global Error Handling
+ * - Route Registration
+ *
+ * @param routesRegistry - A function that registers all application routes.
+ * @param opts - Fastify server options.
+ * @returns The configured Fastify instance.
+ */
 export async function buildApp(
   routesRegistry: (app: FastifyInstance) => Promise<void>,
   opts: FastifyServerOptions = {},

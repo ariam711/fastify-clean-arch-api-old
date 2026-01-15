@@ -6,11 +6,22 @@ import { TaskMapper } from '../../mappers/task-mapper.js';
 import { MongoBaseRepository } from '../base-repository.js';
 import type { TaskDocument } from '../types.js';
 
+/**
+ * MongoDB implementation of the TaskRepository.
+ * Extends MongoBaseRepository to inherit common CRUD operations.
+ */
 export class MongoTaskRepository extends MongoBaseRepository<Task, TaskDocument> implements TaskRepository {
   constructor(db: Db) {
     super(db, 'tasks', TaskMapper);
   }
 
+  /**
+   * Finds all tasks matching the given filters and pagination parameters.
+   *
+   * @param pagination - Limit and offset for pagination.
+   * @param filters - Optional filters for filtering by project, status, or label.
+   * @returns A paginated list of tasks.
+   */
   async findAll(pagination: PaginationParams, filters?: TaskFilters): Promise<PaginatedResult<Task>> {
     const query: Filter<TaskDocument> = {};
     if (filters?.projectId) Object.assign(query, { projectId: filters.projectId });
