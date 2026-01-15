@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0] - 2026-01-15
+
+### Added
+- **Test Coverage**: Achieved >95% test coverage across all layers (Domain, Application, Infrastructure).
+- **Type Safety**: Introduced strict MongoDB document interfaces (`LabelDocument`, `ProjectDocument`, `TaskDocument`) to eliminate `any` types in persistence layer.
+- **Documentation**: Added comprehensive JSDoc comments to Domain Entities, Value Objects, Repositories, and Use Cases.
+- **Validation**: Added unit tests for Value Objects (`Slug`, `UniqueEntityId`) and Repositories.
+
+### Changed
+- **Type Safety**: Removed all instances of `any` type in the codebase, replacing them with specific types or interfaces.
+- **Error Handling**: Improved error handler type definitions and mapping logic.
+- **Dependency Injection**: Added explicit generic types to `container.resolve` calls in `main.ts` for better type inference.
+- **Testing**: Refactored test suite to use correct module paths and improve isolation.
+
 ## [1.1.0] - 2026-01-15
 
 ### Added

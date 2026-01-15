@@ -9,8 +9,11 @@ interface ErrorMapping {
   error: string;
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: error classes
-const errorMappings = new Map<any, ErrorMapping>([
+// Define a type for Error Constructors
+// biome-ignore lint/suspicious/noExplicitAny: Error constructor signature requires any
+type ErrorConstructor = new (...args: any[]) => Error;
+
+const errorMappings = new Map<ErrorConstructor, ErrorMapping>([
   [NotFoundError, { statusCode: 404, error: 'Not Found' }],
   [ConflictError, { statusCode: 409, error: 'Conflict' }],
   [ValidationError, { statusCode: 400, error: 'Bad Request' }],

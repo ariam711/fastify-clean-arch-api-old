@@ -1,8 +1,15 @@
 import { randomUUID } from 'node:crypto';
 
+/**
+ * Represents a Unique Entity Identifier (UUID).
+ */
 export class UniqueEntityId {
   private value: string;
 
+  /**
+   * Creates a new UniqueEntityId.
+   * @param id - Optional string ID. If not provided, a random UUID is generated.
+   */
   constructor(id?: string) {
     this.value = id ? id : randomUUID();
   }

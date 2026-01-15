@@ -3,23 +3,22 @@ import { Label } from '../../../../domain/entities/label.js';
 import type { LabelRepository } from '../../../../domain/repositories/label-repository.js';
 import type { PaginatedResult, PaginationParams } from '../../../../domain/repositories/types.js';
 import { LabelMapper } from '../../mappers/label-mapper.js';
+import type { LabelDocument } from '../types.js';
 
 export class MongoLabelRepository implements LabelRepository {
   constructor(private readonly db: Db) {}
 
   private get collection() {
-    return this.db.collection('labels');
+    return this.db.collection<LabelDocument>('labels');
   }
 
   async create(label: Label): Promise<void> {
     const doc = LabelMapper.toPersistence(label);
-    // biome-ignore lint/suspicious/noExplicitAny: mongo driver type mismatch
-    await this.collection.insertOne(doc as any);
+    await this.collection.insertOne(doc);
   }
 
   async findById(id: string): Promise<Label | null> {
-    // biome-ignore lint/suspicious/noExplicitAny: mongo driver type mismatch
-    const doc = await this.collection.findOne({ _id: id } as any);
+    const doc = await this.collection.findOne({ _id: id });
     if (!doc) return null;
     return LabelMapper.toDomain(doc);
   }
@@ -42,14 +41,12 @@ export class MongoLabelRepository implements LabelRepository {
   async update(label: Label): Promise<void> {
     const doc = LabelMapper.toPersistence(label);
     await this.collection.updateOne(
-      // biome-ignore lint/suspicious/noExplicitAny: mongo driver type mismatch
-      { _id: doc._id } as any,
+      { _id: doc._id },
       { $set: { name: doc.name, color: doc.color } },
     );
   }
 
   async delete(id: string): Promise<void> {
-    // biome-ignore lint/suspicious/noExplicitAny: mongo driver type mismatch
-    await this.collection.deleteOne({ _id: id } as any);
+    await this.collection.deleteOne({ _id: id });
   }
 }

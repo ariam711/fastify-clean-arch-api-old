@@ -6,6 +6,9 @@ import type { TaskRepository } from '../../../domain/repositories/task-repositor
 import { UniqueEntityId } from '../../../domain/value-objects/unique-entity-id.js';
 import type { CreateTaskDTO, TaskOutputDTO } from '../../dtos/task-dtos.js';
 
+/**
+ * Use case for creating a new Task.
+ */
 export class CreateTaskUseCase {
   constructor(
     private readonly taskRepo: TaskRepository,
@@ -13,6 +16,12 @@ export class CreateTaskUseCase {
     private readonly labelRepo: LabelRepository,
   ) {}
 
+  /**
+   * Executes the use case.
+   * @param input - The data required to create a task.
+   * @throws {NotFoundError} If the referenced Project or Label does not exist.
+   * @returns The created task data.
+   */
   async execute(input: CreateTaskDTO): Promise<TaskOutputDTO> {
     const project = await this.projectRepo.findById(input.projectId);
     if (!project) {

@@ -39,6 +39,20 @@ describe('CreateTaskUseCase', () => {
     expect(mockTaskRepo.create).toHaveBeenCalled();
   });
 
+  it('should create a task without labels', async () => {
+    // biome-ignore lint/suspicious/noExplicitAny: mock
+    vi.mocked(mockProjectRepo.findById).mockResolvedValue({ id: 'proj-1' } as any);
+
+    const result = await useCase.execute({
+      title: 'New Task',
+      projectId: 'proj-1',
+    });
+
+    expect(result.title).toBe('New Task');
+    expect(result.labelIds).toEqual([]);
+    expect(mockTaskRepo.create).toHaveBeenCalled();
+  });
+
   it('should throw NotFoundError if project does not exist', async () => {
     vi.mocked(mockProjectRepo.findById).mockResolvedValue(null);
 

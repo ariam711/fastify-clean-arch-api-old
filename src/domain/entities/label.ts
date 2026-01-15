@@ -8,6 +8,10 @@ export interface LabelProps {
   createdAt: Date;
 }
 
+/**
+ * Represents a Label entity.
+ * Labels are used to categorize tasks and have a name and a color (hex code).
+ */
 export class Label extends Entity<LabelProps> {
   get name(): string {
     return this.props.name;
@@ -32,6 +36,12 @@ export class Label extends Entity<LabelProps> {
     super(props, id);
   }
 
+  /**
+   * Creates a new Label entity.
+   * @param props - Label properties.
+   * @param id - Optional ID.
+   * @throws {ValidationError} If name is missing.
+   */
   public static create(props: LabelProps, id?: UniqueEntityId): Label {
     if (!props.name) throw new ValidationError('Label name is required');
     return new Label(props, id);

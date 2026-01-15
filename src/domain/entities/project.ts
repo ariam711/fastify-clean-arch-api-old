@@ -9,6 +9,10 @@ export interface ProjectProps {
   createdAt: Date;
 }
 
+/**
+ * Represents a Project entity in the domain.
+ * Projects act as containers for tasks and have a unique slug for URL-friendly identification.
+ */
 export class Project extends Entity<ProjectProps> {
   get name(): string {
     return this.props.name;
@@ -30,6 +34,13 @@ export class Project extends Entity<ProjectProps> {
     super(props, id);
   }
 
+  /**
+   * Creates a new Project entity.
+   * @param props - The properties of the project.
+   * @param id - Optional unique identifier (if rehydrating from storage).
+   * @throws {ValidationError} If name or slug is missing.
+   * @returns A new Project instance.
+   */
   public static create(props: ProjectProps, id?: UniqueEntityId): Project {
     if (!props.name) throw new ValidationError('Project name is required');
     if (!props.slug) throw new ValidationError('Project slug is required');

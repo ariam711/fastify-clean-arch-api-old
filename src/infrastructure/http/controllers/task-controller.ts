@@ -5,6 +5,7 @@ import type { DeleteTaskUseCase } from '../../../application/use-cases/task/dele
 import type { GetTaskUseCase } from '../../../application/use-cases/task/get-task.js';
 import type { ListTasksUseCase } from '../../../application/use-cases/task/list-tasks.js';
 import type { UpdateTaskUseCase } from '../../../application/use-cases/task/update-task.js';
+import type { TaskStatus } from '../../../domain/entities/task.js';
 
 export class TaskController {
   constructor(
@@ -27,7 +28,7 @@ export class TaskController {
         offset?: number;
         projectId?: string;
         labelId?: string;
-        status?: any;
+        status?: TaskStatus;
       };
     }>,
   ) {

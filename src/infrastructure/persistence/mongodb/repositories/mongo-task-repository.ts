@@ -3,29 +3,28 @@ import { Task } from '../../../../domain/entities/task.js';
 import type { TaskFilters, TaskRepository } from '../../../../domain/repositories/task-repository.js';
 import type { PaginatedResult, PaginationParams } from '../../../../domain/repositories/types.js';
 import { TaskMapper } from '../../mappers/task-mapper.js';
+import type { TaskDocument } from '../types.js';
 
 export class MongoTaskRepository implements TaskRepository {
   constructor(private readonly db: Db) {}
 
   private get collection() {
-    return this.db.collection('tasks');
+    return this.db.collection<TaskDocument>('tasks');
   }
 
   async create(task: Task): Promise<void> {
     const doc = TaskMapper.toPersistence(task);
-    // biome-ignore lint/suspicious/noExplicitAny: mongo driver type mismatch
-    await this.collection.insertOne(doc as any);
+    await this.collection.insertOne(doc);
   }
 
   async findById(id: string): Promise<Task | null> {
-    // biome-ignore lint/suspicious/noExplicitAny: mongo driver type mismatch
-    const doc = await this.collection.findOne({ _id: id } as any);
+    const doc = await this.collection.findOne({ _id: id });
     if (!doc) return null;
     return TaskMapper.toDomain(doc);
   }
 
   async findAll(pagination: PaginationParams, filters?: TaskFilters): Promise<PaginatedResult<Task>> {
-    const query: Filter<any> = {};
+    const query: Filter<TaskDocument> = {};
     if (filters?.projectId) Object.assign(query, { projectId: filters.projectId });
     if (filters?.status) Object.assign(query, { status: filters.status });
     if (filters?.labelId) {
@@ -45,8 +44,7 @@ export class MongoTaskRepository implements TaskRepository {
     const { _id, ...updateData } = doc;
     
     await this.collection.updateOne(
-      // biome-ignore lint/suspicious/noExplicitAny: mongo driver type mismatch
-      { _id: _id } as any,
+      { _id: _id },
       {
         $set: updateData,
       },
@@ -54,7 +52,6 @@ export class MongoTaskRepository implements TaskRepository {
   }
 
   async delete(id: string): Promise<void> {
-    // biome-ignore lint/suspicious/noExplicitAny: mongo driver type mismatch
-    await this.collection.deleteOne({ _id: id } as any);
+    await this.collection.deleteOne({ _id: id });
   }
 }

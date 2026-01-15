@@ -2,6 +2,9 @@ import 'dotenv/config';
 import { asValue } from 'awilix';
 import { config } from './infrastructure/config/index.js';
 import { container } from './infrastructure/di/container.js';
+import type { LabelController } from './infrastructure/http/controllers/label-controller.js';
+import type { ProjectController } from './infrastructure/http/controllers/project-controller.js';
+import type { TaskController } from './infrastructure/http/controllers/task-controller.js';
 import { createLabelRoutes } from './infrastructure/http/routes/label-routes.js';
 import { createProjectRoutes } from './infrastructure/http/routes/project-routes.js';
 import { createTaskRoutes } from './infrastructure/http/routes/task-routes.js';
@@ -19,9 +22,9 @@ async function main() {
     container.register('db', asValue(db));
 
     // 2. Resolve Controllers
-    const taskController = container.resolve<any>('taskController');
-    const projectController = container.resolve<any>('projectController');
-    const labelController = container.resolve<any>('labelController');
+    const taskController = container.resolve<TaskController>('taskController');
+    const projectController = container.resolve<ProjectController>('projectController');
+    const labelController = container.resolve<LabelController>('labelController');
 
     // 3. Infrastructure (HTTP)
     const app = await buildApp(async (fastify) => {
