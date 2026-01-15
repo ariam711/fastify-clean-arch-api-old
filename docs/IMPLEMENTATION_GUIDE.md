@@ -158,5 +158,5 @@ We use **Vitest** for testing.
 - [ ] Logic is in the Use Case, not the Controller.
 - [ ] Domain entities are isolated from infrastructure.
 - [ ] Dependencies are injected via the constructor.
-- [ ] Tests pass (`npm run test`).
-- [ ] Linter passes (`npm run lint`).
+- [ ] Tests pass (`pnpm test`).
+- [ ] Linter passes (`pnpm lint`).
