@@ -3,10 +3,16 @@ import { ValidationError } from '@domain/errors/validation-error.js';
 import { UniqueEntityId } from '@domain/value-objects/unique-entity-id.js';
 import { describe, expect, it } from 'vitest';
 
+/**
+ * Unit Tests for Task Entity
+ *
+ * Verifies the business rules and validation logic for the Task domain entity.
+ * Covers task creation, updates (title, description, status), and label management.
+ */
 describe('Task Entity', () => {
   const projectId = new UniqueEntityId();
 
-  it('should create a valid task', () => {
+  it('should create a valid task when all required properties (title, projectId, status) are provided', () => {
     const task = Task.create({
       title: 'Test Task',
       description: 'Description',
@@ -24,7 +30,7 @@ describe('Task Entity', () => {
     expect(task.labelIds).toEqual([]);
   });
 
-  it('should throw error when title is empty', () => {
+  it('should throw a ValidationError when attempting to create a task with an empty title', () => {
     expect(() =>
       Task.create({
         title: '',
@@ -37,7 +43,7 @@ describe('Task Entity', () => {
     ).toThrow(ValidationError);
   });
 
-  it('should throw error when projectId is missing', () => {
+  it('should throw a ValidationError when attempting to create a task without a projectId', () => {
     expect(() =>
       Task.create({
         title: 'Task',
@@ -51,7 +57,7 @@ describe('Task Entity', () => {
     ).toThrow(ValidationError);
   });
 
-  it('should update title', () => {
+  it('should successfully update the task title when a valid new title is provided', () => {
     const task = Task.create({
       title: 'Old Title',
       description: null,
@@ -65,7 +71,7 @@ describe('Task Entity', () => {
     expect(task.title).toBe('New Title');
   });
 
-  it('should throw error when updating title to empty', () => {
+  it('should throw a ValidationError when attempting to update the task title to an empty string', () => {
     const task = Task.create({
       title: 'Old Title',
       description: null,
@@ -80,7 +86,7 @@ describe('Task Entity', () => {
     }).toThrow(ValidationError);
   });
 
-  it('should update description', () => {
+  it('should successfully update the task description, including setting it to null', () => {
     const task = Task.create({
       title: 'Task',
       description: 'Old Desc',
@@ -97,7 +103,7 @@ describe('Task Entity', () => {
     expect(task.description).toBeNull();
   });
 
-  it('should change status', () => {
+  it('should correctly transition the task status between pending and completed', () => {
     const task = Task.create({
       title: 'Task',
       description: null,
@@ -114,7 +120,7 @@ describe('Task Entity', () => {
     expect(task.status).toBe('pending');
   });
 
-  it('should manage labels', () => {
+  it('should correctly manage label associations (add, remove, update) and prevent duplicates', () => {
     const task = Task.create({
       title: 'Task',
       description: null,

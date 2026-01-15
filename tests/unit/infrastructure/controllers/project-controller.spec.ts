@@ -8,6 +8,13 @@ import { ProjectController } from '@infra/http/controllers/project-controller.js
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { describe, expect, it, vi } from 'vitest';
 
+/**
+ * Unit Tests for ProjectController
+ *
+ * Verifies the HTTP interface layer for Projects.
+ * Mocks the underlying use cases to ensure the controller correctly handles
+ * requests, delegates to use cases, and formats responses (including status codes).
+ */
 describe('ProjectController', () => {
   const mockUseCases = {
     createProject: { execute: vi.fn() } as unknown as CreateProjectUseCase,
@@ -38,7 +45,7 @@ describe('ProjectController', () => {
   };
 
   describe('create', () => {
-    it('should create project and return 201', async () => {
+    it('should successfully create a project and return a 201 Created status with the project data', async () => {
       vi.mocked(mockUseCases.createProject.execute).mockResolvedValue(projectDto);
       const req = {
         body: { name: 'Project', slug: 'project' },
@@ -57,7 +64,7 @@ describe('ProjectController', () => {
   });
 
   describe('list', () => {
-    it('should list projects with defaults', async () => {
+    it('should return a paginated list of projects with default pagination parameters when none are provided', async () => {
       vi.mocked(mockUseCases.listProjects.execute).mockResolvedValue({
         items: [projectDto],
         total: 1,
@@ -74,7 +81,7 @@ describe('ProjectController', () => {
       expect(result.items[0].createdAt).toEqual(expect.any(String));
     });
 
-    it('should list projects with query params', async () => {
+    it('should return a paginated list of projects using the provided query parameters', async () => {
       vi.mocked(mockUseCases.listProjects.execute).mockResolvedValue({
         items: [],
         total: 0,
@@ -92,7 +99,7 @@ describe('ProjectController', () => {
   });
 
   describe('get', () => {
-    it('should get project', async () => {
+    it('should return a specific project when a valid ID is provided', async () => {
       vi.mocked(mockUseCases.getProject.execute).mockResolvedValue(projectDto);
       const req = { params: { id: '1' } } as unknown as FastifyRequest<{ Params: { id: string } }>;
 
@@ -104,7 +111,7 @@ describe('ProjectController', () => {
   });
 
   describe('update', () => {
-    it('should update project', async () => {
+    it('should successfully update a project and return the updated data', async () => {
       vi.mocked(mockUseCases.updateProject.execute).mockResolvedValue(projectDto);
       const req = {
         params: { id: '1' },
@@ -119,7 +126,7 @@ describe('ProjectController', () => {
   });
 
   describe('delete', () => {
-    it('should delete project and return 204', async () => {
+    it('should successfully delete a project and return a 204 No Content status', async () => {
       vi.mocked(mockUseCases.deleteProject.execute).mockResolvedValue(undefined);
       const req = { params: { id: '1' } } as unknown as FastifyRequest<{ Params: { id: string } }>;
 

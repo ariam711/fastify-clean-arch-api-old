@@ -3,8 +3,14 @@ import { ConflictError } from '@domain/errors/conflict-error.js';
 import type { ProjectRepository } from '@domain/repositories/project-repository.js';
 import { describe, expect, it, vi } from 'vitest';
 
+/**
+ * Unit Tests for CreateProjectUseCase
+ *
+ * Verifies the business logic for creating new projects.
+ * Ensures that projects are persisted and that duplicates (by slug) are prevented.
+ */
 describe('CreateProjectUseCase', () => {
-  it('should create a project successfully', async () => {
+  it('should successfully create a new project when provided with a unique name and slug', async () => {
     const mockRepo = {
       findBySlug: vi.fn().mockResolvedValue(null),
       create: vi.fn().mockResolvedValue(undefined),
@@ -19,7 +25,7 @@ describe('CreateProjectUseCase', () => {
     expect(mockRepo.create).toHaveBeenCalled();
   });
 
-  it('should throw ConflictError if project with slug already exists', async () => {
+  it('should throw a ConflictError when attempting to create a project with a slug that already exists', async () => {
     const mockRepo = {
       findBySlug: vi.fn().mockResolvedValue({ id: '1', name: 'Existing', slug: 'test' }),
     } as unknown as ProjectRepository;

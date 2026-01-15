@@ -3,8 +3,14 @@ import { ValidationError } from '@domain/errors/validation-error.js';
 import { Slug } from '@domain/value-objects/slug.js';
 import { describe, expect, it } from 'vitest';
 
+/**
+ * Unit Tests for Project Entity
+ *
+ * Verifies the business rules and validation logic for the Project domain entity.
+ * Ensures that projects are created with valid attributes and maintain their invariants.
+ */
 describe('Project Entity', () => {
-  it('should create a valid project', () => {
+  it('should create a valid project when all required properties are provided correctly', () => {
     const project = Project.create({
       name: 'Test Project',
       slug: Slug.create('test-project'),
@@ -17,7 +23,7 @@ describe('Project Entity', () => {
     expect(project.createdAt).toBeInstanceOf(Date);
   });
 
-  it('should throw error when name is empty', () => {
+  it('should throw a ValidationError when attempting to create a project with an empty name', () => {
     expect(() =>
       Project.create({
         name: '',
@@ -27,7 +33,7 @@ describe('Project Entity', () => {
     ).toThrow(ValidationError);
   });
 
-  it('should throw error when slug is missing', () => {
+  it('should throw a ValidationError when attempting to create a project without a slug', () => {
     expect(() =>
       Project.create({
         name: 'Test Project',
@@ -38,7 +44,7 @@ describe('Project Entity', () => {
     ).toThrow(ValidationError);
   });
 
-  it('should update name', () => {
+  it('should successfully update the project name when a valid new name is provided', () => {
     const project = Project.create({
       name: 'Old Name',
       slug: Slug.create('test-project'),
@@ -49,7 +55,7 @@ describe('Project Entity', () => {
     expect(project.name).toBe('New Name');
   });
 
-  it('should throw error when updating name to empty', () => {
+  it('should throw a ValidationError when attempting to update the project name to an empty string', () => {
     const project = Project.create({
       name: 'Old Name',
       slug: Slug.create('test-project'),

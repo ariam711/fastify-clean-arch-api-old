@@ -5,6 +5,12 @@ import type { ProjectRepository } from '@domain/repositories/project-repository.
 import type { TaskRepository } from '@domain/repositories/task-repository.js';
 import { describe, expect, it, vi } from 'vitest';
 
+/**
+ * Unit Tests for CreateTaskUseCase
+ *
+ * Verifies the business logic for creating new tasks.
+ * Ensures that tasks are associated with valid projects and labels.
+ */
 describe('CreateTaskUseCase', () => {
   const mockTaskRepo = {
     create: vi.fn().mockResolvedValue(undefined),
@@ -20,7 +26,7 @@ describe('CreateTaskUseCase', () => {
 
   const useCase = new CreateTaskUseCase(mockTaskRepo, mockProjectRepo, mockLabelRepo);
 
-  it('should create a task successfully', async () => {
+  it('should successfully create a new task when provided with a valid project and existing labels', async () => {
     // biome-ignore lint/suspicious/noExplicitAny: mock
     vi.mocked(mockProjectRepo.findById).mockResolvedValue({ id: 'proj-1' } as any);
     // biome-ignore lint/suspicious/noExplicitAny: mock
@@ -39,7 +45,7 @@ describe('CreateTaskUseCase', () => {
     expect(mockTaskRepo.create).toHaveBeenCalled();
   });
 
-  it('should create a task without labels', async () => {
+  it('should successfully create a new task with no labels when labelIds are omitted or empty', async () => {
     // biome-ignore lint/suspicious/noExplicitAny: mock
     vi.mocked(mockProjectRepo.findById).mockResolvedValue({ id: 'proj-1' } as any);
 
@@ -53,7 +59,7 @@ describe('CreateTaskUseCase', () => {
     expect(mockTaskRepo.create).toHaveBeenCalled();
   });
 
-  it('should throw NotFoundError if project does not exist', async () => {
+  it('should throw a NotFoundError when attempting to create a task for a non-existent project', async () => {
     vi.mocked(mockProjectRepo.findById).mockResolvedValue(null);
 
     await expect(
@@ -64,7 +70,7 @@ describe('CreateTaskUseCase', () => {
     ).rejects.toThrow(NotFoundError);
   });
 
-  it('should throw NotFoundError if label does not exist', async () => {
+  it('should throw a NotFoundError when attempting to create a task with a non-existent label', async () => {
     // biome-ignore lint/suspicious/noExplicitAny: mock
     vi.mocked(mockProjectRepo.findById).mockResolvedValue({ id: 'proj-1' } as any);
     vi.mocked(mockLabelRepo.findById).mockResolvedValue(null);

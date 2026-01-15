@@ -5,6 +5,13 @@ import { MongoProjectRepository } from '@infra/persistence/mongodb/repositories/
 import type { Db } from 'mongodb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+/**
+ * Unit Tests for MongoProjectRepository
+ *
+ * Verifies the data access layer for Projects using MongoDB.
+ * Mocks the MongoDB driver to ensure correct interaction (insert, find, update, delete)
+ * and proper mapping between domain entities and database documents.
+ */
 describe('MongoProjectRepository', () => {
   let repository: MongoProjectRepository;
   let mockDb: Db;
@@ -49,21 +56,21 @@ describe('MongoProjectRepository', () => {
   };
 
   describe('create', () => {
-    it('should insert project document', async () => {
+    it('should successfully persist a new project document to the collection', async () => {
       await repository.create(project);
       expect(mockCollection.insertOne).toHaveBeenCalledWith(projectDoc);
     });
   });
 
   describe('findById', () => {
-    it('should return project if found', async () => {
+    it('should return the correctly mapped project entity when found by ID', async () => {
       vi.mocked(mockCollection.findOne).mockResolvedValue(projectDoc);
 
       const result = await repository.findById('proj-1');
       expect(result?.id.toString()).toBe('proj-1');
     });
 
-    it('should return null if not found', async () => {
+    it('should return null when no project document is found for the given ID', async () => {
       vi.mocked(mockCollection.findOne).mockResolvedValue(null);
 
       const result = await repository.findById('proj-1');
@@ -72,14 +79,14 @@ describe('MongoProjectRepository', () => {
   });
 
   describe('findBySlug', () => {
-    it('should return project if found', async () => {
+    it('should return the correctly mapped project entity when found by slug', async () => {
       vi.mocked(mockCollection.findOne).mockResolvedValue(projectDoc);
 
       const result = await repository.findBySlug('project');
       expect(result?.slug.value).toBe('project');
     });
 
-    it('should return null if not found', async () => {
+    it('should return null when no project document is found for the given slug', async () => {
       vi.mocked(mockCollection.findOne).mockResolvedValue(null);
 
       const result = await repository.findBySlug('project');
@@ -88,7 +95,7 @@ describe('MongoProjectRepository', () => {
   });
 
   describe('findAll', () => {
-    it('should return paginated projects', async () => {
+    it('should return a paginated list of project entities and the total count', async () => {
       vi.mocked(mockCollection.countDocuments).mockResolvedValue(1);
       vi.mocked(mockCollection.toArray).mockResolvedValue([projectDoc]);
 
@@ -101,14 +108,14 @@ describe('MongoProjectRepository', () => {
   });
 
   describe('update', () => {
-    it('should update project', async () => {
+    it('should successfully update an existing project document', async () => {
       await repository.update(project);
       expect(mockCollection.replaceOne).toHaveBeenCalledWith({ _id: 'proj-1' }, projectDoc);
     });
   });
 
   describe('delete', () => {
-    it('should delete project', async () => {
+    it('should successfully delete a project document from the collection', async () => {
       await repository.delete('proj-1');
       expect(mockCollection.deleteOne).toHaveBeenCalledWith({ _id: 'proj-1' });
     });

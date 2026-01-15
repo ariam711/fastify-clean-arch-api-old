@@ -8,6 +8,13 @@ import { TaskController } from '@infra/http/controllers/task-controller.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+/**
+ * Unit Tests for TaskController
+ *
+ * Verifies the HTTP interface layer for Tasks.
+ * Mocks the underlying use cases to ensure the controller correctly handles
+ * requests, delegates to use cases, and formats responses (including status codes).
+ */
 describe('TaskController', () => {
   const mockUseCases = {
     createTask: { execute: vi.fn() } as unknown as CreateTaskUseCase,
@@ -45,7 +52,7 @@ describe('TaskController', () => {
   });
 
   describe('create', () => {
-    it('should create task and return 201', async () => {
+    it('should successfully create a task and return a 201 Created status with the task data', async () => {
       vi.mocked(mockUseCases.createTask.execute).mockResolvedValue(taskDto);
       const req = {
         body: { title: 'Task', projectId: 'p1' },
@@ -64,7 +71,7 @@ describe('TaskController', () => {
   });
 
   describe('list', () => {
-    it('should list tasks with defaults', async () => {
+    it('should return a paginated list of tasks with default parameters when no filters are provided', async () => {
       vi.mocked(mockUseCases.listTasks.execute).mockResolvedValue({
         items: [taskDto],
         total: 1,
@@ -87,7 +94,7 @@ describe('TaskController', () => {
       expect(result.items[0].createdAt).toEqual(expect.any(String));
     });
 
-    it('should pass filters', async () => {
+    it('should return a filtered list of tasks when specific query parameters are provided', async () => {
       vi.mocked(mockUseCases.listTasks.execute).mockResolvedValue({
         items: [],
         total: 0,
@@ -105,7 +112,7 @@ describe('TaskController', () => {
   });
 
   describe('get', () => {
-    it('should get task', async () => {
+    it('should return a specific task when a valid ID is provided', async () => {
       vi.mocked(mockUseCases.getTask.execute).mockResolvedValue(taskDto);
       const req = { params: { id: '1' } } as unknown as FastifyRequest<{ Params: { id: string } }>;
 
@@ -117,7 +124,7 @@ describe('TaskController', () => {
   });
 
   describe('update', () => {
-    it('should update task', async () => {
+    it('should successfully update a task and return the updated data', async () => {
       vi.mocked(mockUseCases.updateTask.execute).mockResolvedValue(taskDto);
       const req = {
         params: { id: '1' },
@@ -132,7 +139,7 @@ describe('TaskController', () => {
   });
 
   describe('delete', () => {
-    it('should delete task and return 204', async () => {
+    it('should successfully delete a task and return a 204 No Content status', async () => {
       vi.mocked(mockUseCases.deleteTask.execute).mockResolvedValue(undefined);
       const req = { params: { id: '1' } } as unknown as FastifyRequest<{ Params: { id: string } }>;
 

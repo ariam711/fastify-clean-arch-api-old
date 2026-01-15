@@ -8,6 +8,13 @@ import { LabelController } from '@infra/http/controllers/label-controller.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { describe, expect, it, vi } from 'vitest';
 
+/**
+ * Unit Tests for LabelController
+ *
+ * Verifies the HTTP interface layer for Labels.
+ * Mocks the underlying use cases to ensure the controller correctly handles
+ * requests, delegates to use cases, and formats responses (including status codes).
+ */
 describe('LabelController', () => {
   const mockUseCases = {
     createLabel: { execute: vi.fn() } as unknown as CreateLabelUseCase,
@@ -38,7 +45,7 @@ describe('LabelController', () => {
   };
 
   describe('create', () => {
-    it('should create label and return 201', async () => {
+    it('should successfully create a label and return a 201 Created status with the label data', async () => {
       vi.mocked(mockUseCases.createLabel.execute).mockResolvedValue(labelDto);
       const req = { body: { name: 'Label', color: '#000' } } as unknown as FastifyRequest<{
         Body: CreateLabelDTO;
@@ -57,7 +64,7 @@ describe('LabelController', () => {
   });
 
   describe('list', () => {
-    it('should list labels with defaults', async () => {
+    it('should return a paginated list of labels with default pagination parameters when none are provided', async () => {
       vi.mocked(mockUseCases.listLabels.execute).mockResolvedValue({
         items: [labelDto],
         total: 1,
@@ -76,7 +83,7 @@ describe('LabelController', () => {
   });
 
   describe('get', () => {
-    it('should get label', async () => {
+    it('should return a specific label when a valid ID is provided', async () => {
       vi.mocked(mockUseCases.getLabel.execute).mockResolvedValue(labelDto);
       const req = { params: { id: '1' } } as unknown as FastifyRequest<{ Params: { id: string } }>;
 
@@ -88,7 +95,7 @@ describe('LabelController', () => {
   });
 
   describe('update', () => {
-    it('should update label', async () => {
+    it('should successfully update a label and return the updated data', async () => {
       vi.mocked(mockUseCases.updateLabel.execute).mockResolvedValue(labelDto);
       const req = {
         params: { id: '1' },
@@ -103,7 +110,7 @@ describe('LabelController', () => {
   });
 
   describe('delete', () => {
-    it('should delete label and return 204', async () => {
+    it('should successfully delete a label and return a 204 No Content status', async () => {
       vi.mocked(mockUseCases.deleteLabel.execute).mockResolvedValue(undefined);
       const req = { params: { id: '1' } } as unknown as FastifyRequest<{ Params: { id: string } }>;
 

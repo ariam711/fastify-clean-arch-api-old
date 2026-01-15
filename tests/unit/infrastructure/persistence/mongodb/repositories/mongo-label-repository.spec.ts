@@ -4,6 +4,13 @@ import { MongoLabelRepository } from '@infra/persistence/mongodb/repositories/mo
 import type { Db } from 'mongodb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+/**
+ * Unit Tests for MongoLabelRepository
+ *
+ * Verifies the data access layer for Labels using MongoDB.
+ * Mocks the MongoDB driver to ensure correct interaction (insert, find, update, delete)
+ * and proper mapping between domain entities and database documents.
+ */
 describe('MongoLabelRepository', () => {
   let repository: MongoLabelRepository;
   let mockDb: Db;
@@ -49,21 +56,21 @@ describe('MongoLabelRepository', () => {
   };
 
   describe('create', () => {
-    it('should insert label document', async () => {
+    it('should successfully persist a new label document to the collection', async () => {
       await repository.create(label);
       expect(mockCollection.insertOne).toHaveBeenCalledWith(labelDoc);
     });
   });
 
   describe('findById', () => {
-    it('should return label if found', async () => {
+    it('should return the correctly mapped label entity when found by ID', async () => {
       vi.mocked(mockCollection.findOne).mockResolvedValue(labelDoc);
 
       const result = await repository.findById('label-1');
       expect(result?.id.toString()).toBe('label-1');
     });
 
-    it('should return null if not found', async () => {
+    it('should return null when no label document is found for the given ID', async () => {
       vi.mocked(mockCollection.findOne).mockResolvedValue(null);
 
       const result = await repository.findById('label-1');
@@ -72,14 +79,14 @@ describe('MongoLabelRepository', () => {
   });
 
   describe('findByName', () => {
-    it('should return label if found', async () => {
+    it('should return the correctly mapped label entity when found by name', async () => {
       vi.mocked(mockCollection.findOne).mockResolvedValue(labelDoc);
 
       const result = await repository.findByName('Urgent');
       expect(result?.name).toBe('Urgent');
     });
 
-    it('should return null if not found', async () => {
+    it('should return null when no label document is found for the given name', async () => {
       vi.mocked(mockCollection.findOne).mockResolvedValue(null);
 
       const result = await repository.findByName('Urgent');
@@ -88,7 +95,7 @@ describe('MongoLabelRepository', () => {
   });
 
   describe('findAll', () => {
-    it('should return paginated labels', async () => {
+    it('should return a paginated list of label entities and the total count', async () => {
       vi.mocked(mockCollection.countDocuments).mockResolvedValue(1);
       vi.mocked(mockCollection.toArray).mockResolvedValue([labelDoc]);
 
@@ -101,14 +108,14 @@ describe('MongoLabelRepository', () => {
   });
 
   describe('update', () => {
-    it('should update label', async () => {
+    it('should successfully update an existing label document', async () => {
       await repository.update(label);
       expect(mockCollection.replaceOne).toHaveBeenCalledWith({ _id: 'label-1' }, labelDoc);
     });
   });
 
   describe('delete', () => {
-    it('should delete label', async () => {
+    it('should successfully delete a label document from the collection', async () => {
       await repository.delete('label-1');
       expect(mockCollection.deleteOne).toHaveBeenCalledWith({ _id: 'label-1' });
     });
