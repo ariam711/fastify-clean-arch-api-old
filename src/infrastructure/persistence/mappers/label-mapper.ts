@@ -5,7 +5,6 @@ import type { LabelDocument } from '../mongodb/types.js';
 /**
  * Mapper for converting between Label Domain Entities and MongoDB Documents.
  */
-// biome-ignore lint/complexity/noStaticOnlyClass: Mapper pattern
 export class LabelMapper {
   /**
    * Converts a raw MongoDB document to a Label domain entity.

@@ -5,7 +5,6 @@ import type { TaskDocument } from '../mongodb/types.js';
 /**
  * Mapper for converting between Task Domain Entities and MongoDB Documents.
  */
-// biome-ignore lint/complexity/noStaticOnlyClass: Mapper pattern
 export class TaskMapper {
   /**
    * Converts a raw MongoDB document to a Task domain entity.

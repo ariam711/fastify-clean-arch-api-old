@@ -6,7 +6,6 @@ import type { ProjectDocument } from '../mongodb/types.js';
 /**
  * Mapper for converting between Project Domain Entities and MongoDB Documents.
  */
-// biome-ignore lint/complexity/noStaticOnlyClass: Mapper pattern
 export class ProjectMapper {
   /**
    * Converts a raw MongoDB document to a Project domain entity.
