@@ -45,7 +45,7 @@ export abstract class MongoBaseRepository<TEntity extends Entity<unknown>, TDocu
   async findById(id: string): Promise<TEntity | null> {
     const doc = await this.collection.findOne({ _id: id } as Filter<TDocument>);
     if (!doc) return null;
-    return this.mapper.toDomain(doc);
+    return this.mapper.toDomain(doc as TDocument);
   }
 
   /**
@@ -84,7 +84,7 @@ export abstract class MongoBaseRepository<TEntity extends Entity<unknown>, TDocu
     const total = await this.collection.countDocuments(query);
     const docs = await this.collection.find(query).skip(pagination.offset).limit(pagination.limit).toArray();
 
-    const items = docs.map((doc) => this.mapper.toDomain(doc));
+    const items = docs.map((doc) => this.mapper.toDomain(doc as TDocument));
 
     return { items, total };
   }

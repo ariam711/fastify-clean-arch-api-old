@@ -26,10 +26,9 @@ describe('Entity Base Class', () => {
 
   it('should return false for null/undefined equality', () => {
     const entity = TestEntity.create({ name: 'test' });
-    // biome-ignore lint/suspicious/noExplicitAny: test
-    expect(entity.equals(null as any)).toBe(false);
-    // biome-ignore lint/suspicious/noExplicitAny: test
-    expect(entity.equals(undefined as any)).toBe(false);
+    // @ts-expect-error: testing null
+    expect(entity.equals(null)).toBe(false);
+    expect(entity.equals(undefined)).toBe(false);
   });
 
   it('should return true for same reference equality', () => {
@@ -39,7 +38,7 @@ describe('Entity Base Class', () => {
 
   it('should return false for non-Entity objects', () => {
     const entity = TestEntity.create({ name: 'test' });
-    // biome-ignore lint/suspicious/noExplicitAny: test
-    expect(entity.equals({} as any)).toBe(false);
+    // @ts-expect-error: testing invalid object
+    expect(entity.equals({})).toBe(false);
   });
 });
